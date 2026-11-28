@@ -16,7 +16,7 @@ if [ "$ROLE_COUNT" = "0" ] || [ -z "$ROLE_COUNT" ]; then
 fi
 
 php artisan config:cache
-php artisan route:cache
+php artisan route:clear || true
 php artisan view:cache
 
 exec apache2-foreground
