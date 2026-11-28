@@ -6,7 +6,7 @@
       <div class="layout-container flex h-full grow flex-col">
         <div class="flex flex-1 justify-center">
           <div
-            class="layout-content-container flex flex-col max-w-[1280px] flex-1"
+            class="layout-content-container flex flex-col max-w-[1280px] w-full flex-1"
           >
             <main>
               <section
@@ -17,11 +17,11 @@
                 ></div>
                 <div class="relative z-10 mx-auto max-w-4xl text-center">
                   <h1
-                    class="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tighter"
+                    class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tighter"
                   >
                     Chính Sách Bảo Mật
                   </h1>
-                  <p class="mt-6 text-lg text-slate-600 dark:text-slate-300">
+                  <p class="mt-4 sm:mt-6 text-base sm:text-lg text-slate-600 dark:text-slate-300">
                     HealthBooker cam kết bảo vệ thông tin cá nhân của bạn. Chính
                     sách này mô tả cách chúng tôi thu thập, sử dụng và bảo vệ dữ
                     liệu của bạn khi bạn sử dụng dịch vụ của chúng tôi.
@@ -32,7 +32,7 @@
                 </div>
               </section>
               <section
-                class="py-16 md:py-24 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40"
+                class="py-16 md:py-24 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24"
               >
                 <div class="mx-auto max-w-4xl">
                   <div

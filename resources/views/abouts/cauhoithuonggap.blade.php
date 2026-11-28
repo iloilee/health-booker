@@ -14,30 +14,30 @@ $categoryLabels = [
       <div class="layout-container flex h-full grow flex-col">
         <div class="flex flex-1 justify-center">
           <div
-            class="layout-content-container flex flex-col max-w-[1280px] flex-1"
+            class="layout-content-container flex flex-col max-w-7xl w-full flex-1"
           >
             <main>
-              <section class="relative py-16 md:py-24 px-4 sm:px-8">
+              <section class="relative py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-10">
                 <div
                   class="absolute inset-0 bg-primary/10 dark:bg-primary/20"
                 ></div>
                 <div class="relative z-10 mx-auto max-w-4xl text-center">
                   <h1
-                    class="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tighter"
+                    class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tighter"
                   >
                     Câu Hỏi Thường Gặp
                   </h1>
                   <p
-                    class="mt-4 text-lg md:text-xl text-slate-600 dark:text-slate-300"
+                    class="mt-3 sm:mt-4 text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300"
                   >
                     Tìm câu trả lời cho các câu hỏi phổ biến nhất về
                     HealthBooker.
                   </p>
-                  <div class="mt-8 mx-auto max-w-lg">
+                  <div class="mt-6 sm:mt-8 mx-auto max-w-lg">
                     <div class="relative">
                       <input
                         id="search-input"
-                        class="w-full h-14 pl-12 pr-4 rounded-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                        class="w-full h-12 sm:h-14 pl-12 pr-4 rounded-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-base"
                         placeholder="Tìm kiếm câu hỏi..."
                         type="search"
                       />
@@ -51,56 +51,56 @@ $categoryLabels = [
                 </div>
               </section>
               <section
-                class="py-16 md:py-24 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40"
+                class="py-10 sm:py-14 md:py-20 px-4 sm:px-6 lg:px-10"
               >
-                <div class="grid lg:grid-cols-3 gap-12">
+                <div class="grid lg:grid-cols-3 gap-8 lg:gap-12">
                   <aside class="lg:col-span-1">
                     <h2
-                      class="text-2xl font-bold text-slate-900 dark:text-white mb-6"
+                      class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-4 lg:mb-6"
                     >
                       Chủ đề
                     </h2>
-                    <ul class="space-y-2">
-                      <li>
+                    <ul class="flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0">
+                      <li class="shrink-0">
                         <a
-                          class="block py-2 px-4 rounded-lg bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-300 font-semibold"
+                          class="flex items-center min-h-[44px] whitespace-nowrap py-2 px-4 rounded-lg bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-300 font-semibold text-sm sm:text-base"
                           href="#dat-lich"
                           >Đặt lịch &amp; Quản lý hẹn</a
                         >
                       </li>
-                      <li>
+                      <li class="shrink-0">
                         <a
-                          class="block py-2 px-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
+                          class="flex items-center min-h-[44px] whitespace-nowrap py-2 px-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-sm sm:text-base"
                           href="#thanh-toan"
                           >Thanh toán &amp; Chi phí</a
                         >
                       </li>
-                      <li>
+                      <li class="shrink-0">
                         <a
-                          class="block py-2 px-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
+                          class="flex items-center min-h-[44px] whitespace-nowrap py-2 px-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-sm sm:text-base"
                           href="#ho-so"
                           >Hồ sơ &amp; Tài khoản</a
                         >
                       </li>
-                      <li>
+                      <li class="shrink-0">
                         <a
-                          class="block py-2 px-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
+                          class="flex items-center min-h-[44px] whitespace-nowrap py-2 px-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-sm sm:text-base"
                           href="#dich-vu"
                           >Dịch vụ &amp; Chuyên khoa</a
                         >
                       </li>
                     </ul>
                   </aside>
-                  <div class="lg:col-span-2 space-y-12">
+                  <div class="lg:col-span-2 space-y-8 sm:space-y-12">
                     @foreach($faqs as $category => $faqList)
                     <div id="{{ $category }}">
-                      <h3 class="text-3xl font-bold text-slate-900 dark:text-white mb-6">
+                      <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-4 sm:mb-6">
                         {{ $categoryLabels[$category] ?? ucfirst(str_replace('-', ' ', $category)) }}
                       </h3>
                       <div class="space-y-4">
                         @foreach($faqList as $faq)
                         <details class="group rounded-lg bg-slate-50 dark:bg-slate-800 p-4 transition-all duration-300">
-                          <summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-slate-900 dark:text-white">
+                          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 min-h-[44px] font-semibold text-slate-900 dark:text-white">
                             {{ $faq->question }}
                             <span class="material-symbols-outlined rotate-icon transition-transform duration-300">expand_more</span>
                           </summary>

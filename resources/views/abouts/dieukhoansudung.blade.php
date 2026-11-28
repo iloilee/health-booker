@@ -6,19 +6,19 @@
       <div class="layout-container flex h-full grow flex-col">
         <div class="flex flex-1 justify-center">
           <div
-            class="layout-content-container flex flex-col max-w-[1280px] flex-1"
+            class="layout-content-container flex flex-col max-w-[1280px] w-full flex-1"
           >
             <main>
               <section
-                class="py-16 md:py-24 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40 bg-slate-50 dark:bg-slate-900"
+                class="py-16 md:py-24 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24 bg-slate-50 dark:bg-slate-900"
               >
                 <div class="mx-auto max-w-4xl text-center">
                   <h1
-                    class="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tighter"
+                    class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tighter"
                   >
                     Điều Khoản Sử Dụng
                   </h1>
-                  <p class="mt-4 text-lg text-slate-600 dark:text-slate-300">
+                  <p class="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300">
                     Vui lòng đọc kỹ các điều khoản và điều kiện trước khi sử
                     dụng dịch vụ của HealthBooker.
                   </p>
@@ -28,7 +28,7 @@
                 </div>
               </section>
               <section
-                class="py-16 md:py-24 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40"
+                class="py-16 md:py-24 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24"
               >
                 <div class="mx-auto max-w-4xl">
                   <div

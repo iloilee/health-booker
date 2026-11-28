@@ -8,10 +8,10 @@
                 <div class="space-y-8">
                     <!-- Header section -->
                     <div class="text-center">
-                        <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">
+                        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">
                             Khám Phá Các Chuyên Khoa
                         </h1>
-                        <p class="mt-4 text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
+                        <p class="mt-3 sm:mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
                             Tìm kiếm bác sĩ theo chuyên khoa phù hợp với nhu cầu sức khỏe của bạn.
                         </p>
                     </div>
@@ -49,7 +49,7 @@
                             </div>
                         </a>
                         @empty
-                        <div class="col-span-4 text-center py-12">
+                        <div class="col-span-full text-center py-12">
                             <span class="material-symbols-outlined !text-6xl text-slate-300">medical_services</span>
                             <h3 class="mt-4 text-xl font-semibold text-slate-700 dark:text-slate-300">Chưa có chuyên khoa</h3>
                             <p class="mt-2 text-slate-500 dark:text-slate-400">

@@ -1,16 +1,16 @@
 @if($doctors->count() > 0)
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
     @foreach($doctors as $doctor)
-    <div class="flex flex-col gap-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 hover:shadow-lg transition-shadow">
+    <div class="flex flex-col gap-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 sm:p-6 hover:shadow-lg transition-shadow">
         <div class="flex items-center gap-4">
             <img
-                class="w-16 h-16 rounded-full object-cover"
+                class="w-16 h-16 rounded-full object-cover shrink-0"
                 src="{{ $doctor->user->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($doctor->user->name) . '&background=0D8ABC&color=fff' }}"
                 alt="{{ $doctor->user->name }}"
                 onerror="this.src='https://ui-avatars.com/api/?name={{ urlencode($doctor->user->name) }}&background=0D8ABC&color=fff'"
             />
-            <div class="flex-1">
-                <h3 class="font-bold text-slate-900 dark:text-slate-50">
+            <div class="flex-1 min-w-0">
+                <h3 class="font-bold text-slate-900 dark:text-slate-50 break-words">
                     {{ $doctor->user->name }}
                 </h3>
                 <p class="text-sm text-primary">
@@ -41,7 +41,7 @@
         
         <button
             onclick="window.location.href='{{ route('booking.index', ['doctor' => $doctor->id]) }}';"
-            class="w-full py-2 px-4 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+            class="mt-auto w-full min-h-[44px] py-2.5 px-4 bg-primary text-white text-sm font-bold rounded-lg hover:bg-primary/90 transition-colors"
         >
             Đặt lịch khám
         </button>

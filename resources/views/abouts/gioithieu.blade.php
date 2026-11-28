@@ -6,23 +6,23 @@
       <div class="layout-container flex h-full grow flex-col">
         <div class="flex flex-1 justify-center">
           <div
-            class="layout-content-container flex flex-col max-w-[1280px] flex-1"
+            class="layout-content-container flex flex-col max-w-[1280px] w-full flex-1"
           >
             <main>
               <section
-                class="relative py-16 md:py-24 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40"
+                class="relative py-16 md:py-24 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24"
               >
                 <div
                   class="absolute inset-0 bg-primary/10 dark:bg-primary/20"
                 ></div>
                 <div class="relative z-10 mx-auto max-w-4xl text-center">
                   <h1
-                    class="text-4xl md:text-6xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tighter"
+                    class="text-3xl sm:text-4xl md:text-6xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tighter"
                   >
                     Về HealthBooker
                   </h1>
                   <p
-                    class="mt-6 text-lg md:text-xl text-slate-600 dark:text-slate-300"
+                    class="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300"
                   >
                     Sứ mệnh của chúng tôi là cách mạng hóa trải nghiệm chăm sóc
                     sức khỏe, giúp mọi người dễ dàng kết nối với các chuyên gia
@@ -31,7 +31,7 @@
                 </div>
               </section>
               <section
-                class="py-16 md:py-24 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40"
+                class="py-16 md:py-24 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24"
               >
                 <div class="grid md:grid-cols-2 gap-12 items-center">
                   <div
@@ -75,7 +75,7 @@
                 </div>
               </section>
               <section
-                class="py-16 md:py-24 bg-slate-50 dark:bg-slate-900 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40"
+                class="py-16 md:py-24 bg-slate-50 dark:bg-slate-900 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24"
               >
                 <div class="mx-auto max-w-4xl text-center mb-12">
                   <h2
@@ -151,7 +151,7 @@
                 </div>
               </section>
               <section
-                class="py-16 md:py-24 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40"
+                class="py-16 md:py-24 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24"
               >
                 <div class="mx-auto max-w-4xl text-center mb-12">
                   <h2
@@ -239,7 +239,7 @@
                 </div>
               </section>
               <section
-                class="py-16 md:py-24 bg-slate-50 dark:bg-slate-900 px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40"
+                class="py-16 md:py-24 bg-slate-50 dark:bg-slate-900 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24"
               >
                 <div class="mx-auto max-w-4xl text-center mb-12">
                   <h2

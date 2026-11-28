@@ -72,7 +72,7 @@
                                 />
                                 
                                 <!-- Dropdown kết quả tìm kiếm -->
-                                <div id="searchDropdown" class="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[380px] sm:max-h-[460px] overflow-y-auto z-50 hidden text-left">
+                                <div id="searchDropdown" class="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[55dvh] sm:max-h-[460px] overflow-y-auto z-50 hidden text-left">
                                     <!-- Loading state -->
                                     <div id="searchLoading" class="hidden p-6 text-center">
                                         <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>

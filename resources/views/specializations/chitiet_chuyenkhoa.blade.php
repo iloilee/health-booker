@@ -2,34 +2,34 @@
 @section('content')
 <div class="layout-container flex h-full grow flex-col">
     <div class="flex flex-1 justify-center">
-        <div class="layout-content-container flex flex-col max-w-[1300px] flex-1">
-            <main class="flex-grow px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40 py-10">
-                <div class="space-y-8">
+        <div class="layout-content-container flex flex-col max-w-7xl w-full flex-1">
+            <main class="flex-grow px-4 sm:px-6 lg:px-10 py-6 sm:py-10">
+                <div class="space-y-6 sm:space-y-8">
                     <!-- Header section -->
                     <div class="text-center">
-                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-4">
+                        <div class="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/10 mb-4">
                             @if($specialization->image)
-                                <img src="{{ $specialization->image }}" alt="{{ $specialization->name }}" class="w-12 h-12 object-cover rounded-full">
+                                <img src="{{ $specialization->image }}" alt="{{ $specialization->name }}" class="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full">
                             @else
-                                <span class="material-symbols-outlined !text-4xl text-primary">medical_services</span>
+                                <span class="material-symbols-outlined !text-3xl sm:!text-4xl text-primary">medical_services</span>
                             @endif
                         </div>
-                        <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white">
+                        <h1 class="text-2xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white">
                             Bác sĩ Chuyên khoa {{ $specialization->name }}
                         </h1>
                         @if($specialization->description)
-                        <p class="mt-4 text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
+                        <p class="mt-3 sm:mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
                             {{ $specialization->description }}
                         </p>
                         @else
-                        <p class="mt-4 text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
+                        <p class="mt-3 sm:mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
                             Tìm kiếm và đặt lịch hẹn với các chuyên gia {{ strtolower($specialization->name) }} hàng đầu.
                         </p>
                         @endif
                     </div>
                     
                     <!-- Search form -->
-                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-md sticky top-[65px] z-40">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-md md:sticky md:top-[72px] z-30">
                         <form action="{{ route('specializations.show', ['id' => $specialization->id]) }}" method="GET">
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div class="relative md:col-span-2">
@@ -107,10 +107,10 @@
 
                                 </div>
                             </div>
-                            <div class="bg-slate-50 dark:bg-slate-800/50 p-4 flex items-center justify-center gap-4">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
                                 <a href="{{ route('doctors.show', $doctorUser->doctorId) }}"
-                                class="flex flex-1 min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden
-                                        rounded-lg h-10 px-4
+                                class="flex flex-1 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden
+                                        rounded-lg h-11 px-4
                                         border border-slate-300 dark:border-slate-600
                                         bg-transparent text-slate-700 dark:text-slate-200
                                         text-sm font-bold leading-normal tracking-[0.015em]
@@ -118,13 +118,13 @@
                                         transition-colors">
                                     <span class="truncate">Xem chi tiết</span>
                                 </a>
-                                <a href="{{ route('booking.index', ['doctor' => $doctorUser->id]) }}" class="flex flex-1 min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-slate-50 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
+                                <a href="{{ route('booking.index', ['doctor' => $doctorUser->id]) }}" class="flex flex-1 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-primary text-slate-50 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
                                     <span class="truncate">Đặt lịch khám</span>
                                 </a>
                             </div>
                         </div>
                         @empty
-                        <div class="col-span-3 text-center py-12">
+                        <div class="col-span-full text-center py-12">
                             <span class="material-symbols-outlined !text-6xl text-slate-300">person_search</span>
                             <h3 class="mt-4 text-xl font-semibold text-slate-700 dark:text-slate-300">Không tìm thấy bác sĩ</h3>
                             <p class="mt-2 text-slate-500 dark:text-slate-400">
@@ -141,7 +141,7 @@
                     <!-- Pagination -->
                     @if($doctors->hasPages())
                     <div class="mt-12 flex justify-center">
-                        <nav class="flex items-center gap-2">
+                        <nav class="flex flex-wrap justify-center items-center gap-2">
                             {{-- Previous Page Link --}}
                             @if($doctors->onFirstPage())
                             <span class="flex items-center justify-center h-10 w-10 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500 cursor-not-allowed">

@@ -182,7 +182,7 @@
 
 {{-- Modal hủy lịch --}}
 <div id="cancelModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-850 rounded-2xl shadow-2xl max-w-md w-full p-6 transform transition-all">
+    <div class="bg-white dark:bg-slate-850 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 transform transition-all">
         <div class="flex items-center gap-3 mb-6">
             <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
                 <span class="material-symbols-outlined text-red-600 dark:text-red-400">warning</span>

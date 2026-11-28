@@ -5,14 +5,14 @@
 >
   <div class="layout-container flex h-full grow flex-col">
     <div
-      class="px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40 flex flex-1 justify-center py-5"
+      class="px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24 flex flex-1 justify-center py-5"
     >
-      <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
-        <main class="w-full py-10 md:py-16">
-          <div class="flex flex-col gap-10 px-4">
+      <div class="layout-content-container flex flex-col max-w-[960px] w-full flex-1">
+        <main class="w-full py-6 sm:py-10 md:py-16">
+          <div class="flex flex-col gap-8 sm:gap-10">
             <div class="text-center">
               <h1
-                class="text-slate-900 dark:text-slate-50 text-4xl font-black leading-tight tracking-[-0.033em] md:text-5xl"
+                class="text-slate-900 dark:text-slate-50 text-2xl sm:text-4xl font-black leading-tight tracking-[-0.033em] md:text-5xl"
               >
                 Liên Hệ Với Chúng Tôi
               </h1>
@@ -23,9 +23,9 @@
                 mẫu bên dưới hoặc sử dụng thông tin liên hệ trực tiếp.
               </p>
             </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
               <div
-                class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-md border border-slate-200 dark:border-slate-700"
+                class="bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-xl shadow-md border border-slate-200 dark:border-slate-700"
               >
                 <h2
                   class="text-2xl font-bold text-slate-900 dark:text-slate-50 mb-6"
