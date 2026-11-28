@@ -64,7 +64,6 @@ Route::middleware(['auth', 'role:ADMIN'])->group(function () {
         Route::get('/{id}/edit', [SpecializationController::class, 'edit'])->name('admin.specializations.edit');
         Route::put('/{id}', [SpecializationController::class, 'update'])->name('admin.specializations.update');
         Route::delete('/{id}', [SpecializationController::class, 'destroy'])->name('admin.specializations.destroy');
-        Route::post('/{id}/toggle-status', [SpecializationController::class, 'toggleStatus'])->name('admin.specializations.toggle-status');
     });
 
     // Route báo cáo & thống kê
@@ -74,8 +73,10 @@ Route::middleware(['auth', 'role:ADMIN'])->group(function () {
 
 Route::middleware(['auth', 'role:DOCTOR'])->group(function () {
     Route::get('/bacsilog', [DoctorUserController::class, 'dashboard'])
-     ->name('bacsilog')
-     ->middleware('auth');
+        ->name('bacsilog');
+
+    Route::get('/bacsilog/profile', [DoctorUserController::class, 'profile'])
+        ->name('doctor_profile');
 
     Route::post('/doctor/profile/update', [DoctorUserController::class, 'updateProfile'])
         ->name('doctor.profile.update');
@@ -84,10 +85,13 @@ Route::middleware(['auth', 'role:DOCTOR'])->group(function () {
         ->name('appointments.confirm');
     
     Route::post('/appointments/{id}/cancel', [AppointmentController::class, 'cancel'])
-            ->name('appointments.cancel');
+        ->name('appointments.cancel');
+
+    Route::post('/appointments/{id}/reject-cancel', [AppointmentController::class, 'rejectCancellation'])
+        ->name('appointments.reject-cancel');
         
     Route::get('/appointments/{id}', [AppointmentController::class, 'show'])
-            ->name('appointments.show');
+        ->name('appointments.show');
 
     Route::prefix('doctor/work-schedule')->name('doctor.work-schedule.')->group(function () {
         Route::get('/', [DoctorUserController::class, 'getWorkSchedule'])
@@ -109,7 +113,7 @@ Route::middleware(['auth', 'role:DOCTOR'])->group(function () {
     Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
 });
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'role:PATIENT'])->group(function () {
     // Route hủy lịch cho bệnh nhân
     Route::post('/patient/appointments/{id}/cancel', [AppointmentController::class, 'cancelForPatient'])
         ->name('patient.appointments.cancel');
@@ -117,19 +121,15 @@ Route::middleware(['auth'])->group(function () {
     // Route kiểm tra điều kiện hủy lịch
     Route::get('/patient/appointments/{id}/check-cancel', [AppointmentController::class, 'checkCancelEligibility'])
         ->name('patient.appointments.checkCancel');
-});
 
-Route::middleware(['auth', 'role:PATIENT'])->group(function () {
     Route::get('/benhnhanlog', [PatientController::class, 'index'])->name('benhnhanlog');
-    Route::get('/datlichthanhcong', function () { return view('patients.datlichthanhcong');})->name('datlichthanhcong');
+    Route::get('/datlichthanhcong', [BookingController::class, 'success'])->name('datlichthanhcong');
     Route::get('/booking', [BookingController::class, 'index'])->name('booking.index');
     Route::get('/booking/doctor/{doctorId}/schedules', [BookingController::class, 'getSchedules'])->name('booking.schedules');
     Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
     Route::get('/hososuckhoe', [PatientController::class, 'show'])->name('hososuckhoe');
 });
 
-Route::get('/bacsilog/profile', [DoctorUserController::class, 'profile'])
-    ->name('doctor_profile');   
 Route::get('/chuyenkhoa', [SpecializationController::class, 'index'])
     ->name('chuyenkhoa');
 Route::get('/chuyenkhoa/{id}', [SpecializationController::class, 'show'])
@@ -141,7 +141,7 @@ Route::get('/bacsi', [DoctorUserController::class, 'index'])->name('doctors.inde
 Route::get('/bacsi/{id}', [DoctorUserController::class, 'show'])->name('doctors.show');
 
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
-Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('contact.store');
 
 Route::get('/gioithieu', function () {return view('abouts.gioithieu');})->name('gioithieu');
 Route::get('/chinhsachbaomat', function () {return view('abouts.chinhsachbaomat');})->name('chinhsachbaomat');
@@ -150,23 +150,18 @@ Route::get('/cauhoithuonggap', [App\Http\Controllers\FaqController::class, 'inde
 
 // API routes cho AJAX
 Route::middleware(['auth'])->prefix('api')->group(function () {
-    Route::get('/doctors/search', [BookingController::class, 'searchDoctors'])->name('api.doctors.search');
     Route::get('/doctors/{doctorId}/available-times', [BookingController::class, 'getAvailableTimes'])->name('api.doctors.times');
 });
 
 Route::get('/api/faqs/search', [App\Http\Controllers\FaqController::class, 'search'])->name('api.faqs.search');
 
-Route::resource('specializations', SpecializationController::class);
-Route::resource('doctor-users', DoctorUserController::class);
-Route::resource('patients', PatientController::class);
-
 Route::get('/login', [AuthController::class, 'loginForm'])->middleware('guest')->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/register', [AuthController::class, 'registerForm'])->middleware('guest')->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
 Route::get('/forgot-password', [AuthController::class, 'forgotPasswordForm'])->middleware('guest')->name('forgot-password');
-Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:10,1')->name('password.email');
 Route::get('/reset-password/{token}', [AuthController::class, 'resetPasswordForm'])->middleware('guest')->name('password.reset');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 Route::get('/change-password', [AuthController::class, 'changePasswordForm'])->middleware('auth')->name('password.change');

@@ -119,7 +119,8 @@
                 </button>
                 <div class="relative hidden lg:block">
                     <div id="doctorMenuBtn" class="flex items-center gap-3 cursor-pointer">
-                        <img src="{{ $user->avatar ?? asset('images/default-avatar.jpg') }}"
+                        <img src="{{ $user->avatar_url }}"
+                            onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"
                             alt="Avatar"
                             class="w-10 h-10 rounded-full object-cover">
                         <div class="text-sm">
@@ -177,7 +178,7 @@
         </div>
         <div id="patientMobileMenu" class="lg:hidden hidden border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 space-y-1 shadow-lg">
             <div class="flex items-center gap-3 px-2 py-2 border-b border-slate-100 dark:border-slate-800 mb-2">
-                <img src="{{ $user->avatar ?? asset('images/default-avatar.jpg') }}" alt="Avatar" class="w-10 h-10 rounded-full object-cover">
+                <img src="{{ $user->avatar_url }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'" alt="Avatar" class="w-10 h-10 rounded-full object-cover">
                 <div class="min-w-0">
                     <p class="text-sm font-bold text-slate-900 dark:text-slate-50 truncate">{{ $user->name ?? 'Người dùng' }}</p>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Bệnh nhân</p>

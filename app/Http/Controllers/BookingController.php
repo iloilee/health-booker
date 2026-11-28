@@ -65,7 +65,7 @@ class BookingController extends Controller
             });
         }
 
-        $doctors = $query->paginate(10);
+        $doctors = $query->paginate(10)->withQueryString();
         $specializations = Specialization::all();
 
         // Lấy thông tin user đang đăng nhập
@@ -135,11 +135,19 @@ class BookingController extends Controller
 
         DB::beginTransaction();
         try {
-            // Lấy thông tin schedule
-            $schedule = Schedule::findOrFail($request->scheduleId);
+            // Lấy thông tin schedule và khóa dòng chống đặt quá số chỗ
+            $schedule = Schedule::where('id', $request->scheduleId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ((int) $schedule->doctorId !== (int) $request->doctorId) {
+                DB::rollBack();
+                return back()->with('error', 'Lịch khám không khớp với bác sĩ đã chọn.');
+            }
 
             // Kiểm tra còn chỗ trống không
             if ($schedule->sumBooking >= $schedule->maxBooking) {
+                DB::rollBack();
                 return back()->with('error', 'Lịch khám này đã hết chỗ. Vui lòng chọn lịch khác.');
             }
 
@@ -150,8 +158,9 @@ class BookingController extends Controller
 
             // Tạo patient booking
             $patient = Patient::create([
+                'userId' => Auth::id(),
                 'doctorId' => $request->doctorId,
-                'statusId' => $status->id ?? null,
+                'statusId' => $status->id ?? 1,
                 'name' => $request->name,
                 'phone' => $request->phone,
                 'email' => $request->email,
@@ -168,13 +177,33 @@ class BookingController extends Controller
 
             DB::commit();
 
-            return redirect()->route('booking.index')
+            return redirect()->route('datlichthanhcong', ['id' => $patient->id])
                 ->with('success', 'Đặt lịch khám thành công! Chúng tôi sẽ liên hệ với bạn sớm.');
 
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Booking error: ' . $e->getMessage());
-            return back()->with('error', 'Có lỗi xảy ra: ' . $e->getMessage());
+            return back()->with('error', 'Có lỗi xảy ra khi đặt lịch. Vui lòng thử lại.');
         }
+    }
+
+    public function success(Request $request)
+    {
+        $user = Auth::user();
+        $appointmentQuery = Patient::with(['doctor.user', 'doctor.specialization', 'doctor.clinic'])
+            ->where(function ($query) use ($user) {
+                $query->where('userId', $user->id)
+                    ->orWhere(function ($q) use ($user) {
+                        $q->whereNull('userId')->where('email', $user->email);
+                    });
+            });
+
+        if ($request->filled('id')) {
+            $appointment = (clone $appointmentQuery)->where('id', $request->query('id'))->first();
+        } else {
+            $appointment = $appointmentQuery->latest('created_at')->first();
+        }
+
+        return view('patients.datlichthanhcong', compact('appointment'));
     }
 }

@@ -48,6 +48,7 @@
         },
       };
     </script>
+    @stack('styles')
 </head>
 <body class="bg-background-light dark:bg-background-dark font-display">
 <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
@@ -57,5 +58,6 @@
 
     @include('layouts.footer')
 </div>
+@stack('scripts')
 </body>
 </html>

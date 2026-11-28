@@ -145,6 +145,15 @@ $categoryLabels = [
           }, 300);
         });
 
+        function escapeHtml(value) {
+          return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+        }
+
         function renderFaqs(faqs) {
           if (faqs.length === 0) {
             faqContainer.innerHTML = '<p class="text-center text-slate-600 dark:text-slate-300">Không tìm thấy câu hỏi nào khớp với từ khóa.</p>';
@@ -159,20 +168,23 @@ $categoryLabels = [
 
           let html = '';
           for (const [category, list] of Object.entries(grouped)) {
-            const categoryLabel = @json($categoryLabels)[category] || category.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
+            const safeCategory = escapeHtml(category);
+            const categoryLabel = escapeHtml(@json($categoryLabels)[category] || category.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()));
             html += `
-              <div id="${category}">
+              <div id="${safeCategory}">
                 <h3 class="text-3xl font-bold text-slate-900 dark:text-white mb-6">${categoryLabel}</h3>
                 <div class="space-y-4">
             `;
             list.forEach(faq => {
+              const safeQuestion = escapeHtml(faq.question);
+              const safeAnswer = escapeHtml(faq.answer).replace(/\n/g, '<br>');
               html += `
                 <details class="group rounded-lg bg-slate-50 dark:bg-slate-800 p-4 transition-all duration-300">
                   <summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-slate-900 dark:text-white">
-                    ${faq.question}
+                    ${safeQuestion}
                     <span class="material-symbols-outlined rotate-icon transition-transform duration-300">expand_more</span>
                   </summary>
-                  <div class="mt-4 text-slate-600 dark:text-slate-300">${faq.answer.replace(/\n/g, '<br>')}</div>
+                  <div class="mt-4 text-slate-600 dark:text-slate-300">${safeAnswer}</div>
                 </details>
               `;
             });

@@ -8,10 +8,10 @@
                     <!-- Header section -->
                     <div class="text-center">
                         <div class="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/10 mb-4">
-                            @if($specialization->image)
-                                <img src="{{ $specialization->image }}" alt="{{ $specialization->name }}" class="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full">
+                            @if($specialization->image_url)
+                                <img src="{{ $specialization->image_url }}" alt="{{ $specialization->name }}" class="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full">
                             @else
-                                <span class="material-symbols-outlined !text-3xl sm:!text-4xl text-primary">medical_services</span>
+                                <span class="material-symbols-outlined !text-3xl sm:!text-4xl text-primary">{{ $specialization->default_icon }}</span>
                             @endif
                         </div>
                         <h1 class="text-2xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white">

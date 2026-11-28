@@ -110,7 +110,7 @@
             </button>
             <div class="relative">
               <div id="doctorMenuBtn" class="flex items-center gap-3 cursor-pointer">
-                  <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" class="w-10 h-10 rounded-full object-cover">
+                  <img src="{{ $doctor->user->avatar_url }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'" class="w-10 h-10 rounded-full object-cover">
                   <div class="text-sm">
                       <p class="font-bold text-slate-900 dark:text-slate-50">{{ $doctor->user->name }}</p>
                       <p class="text-slate-500 dark:text-slate-400">{{ $doctor->specialization->name }}</p>
@@ -160,7 +160,7 @@
           </div>
           <div id="doctorMobileMenu" class="md:hidden hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark px-4 py-3 space-y-1 shadow-lg">
             <div class="flex items-center gap-3 px-2 py-2 border-b border-slate-100 dark:border-slate-800 mb-2">
-              <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" alt="Avatar" class="w-10 h-10 rounded-full object-cover">
+              <img src="{{ $doctor->user->avatar_url }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'" alt="Avatar" class="w-10 h-10 rounded-full object-cover">
               <div class="min-w-0">
                 <p class="text-sm font-bold text-slate-900 dark:text-slate-50 truncate">{{ $doctor->user->name }}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ $doctor->specialization->name }}</p>
@@ -488,7 +488,7 @@
                                                     </p>
                                                 @endif
                                                 <div class="flex items-center gap-3 mt-2">
-                                                    <button onclick="confirmAppointment({{ $cancellation->id }})"
+                                                    <button onclick="approveCancellation({{ $cancellation->id }}, {{ \Illuminate\Support\Js::from($cancellation->cancellation_reason ?? 'Bệnh nhân yêu cầu hủy') }})"
                                                             class="text-xs px-3 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50">
                                                         Xác nhận hủy
                                                     </button>
@@ -834,6 +834,61 @@
                       alert('Có lỗi xảy ra khi xác nhận lịch hẹn');
                   });
               }
+          }
+
+          function approveCancellation(appointmentId, reason) {
+              if (!confirm('Xác nhận hủy lịch hẹn theo yêu cầu của bệnh nhân?')) {
+                  return;
+              }
+              fetch(`/appointments/${appointmentId}/cancel`, {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json',
+                      'Accept': 'application/json',
+                      'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                  },
+                  body: JSON.stringify({ reason: reason || 'Bệnh nhân yêu cầu hủy lịch' })
+              })
+              .then(response => response.json())
+              .then(data => {
+                  if (data.success) {
+                      alert('Đã xác nhận hủy lịch hẹn thành công!');
+                      location.reload();
+                  } else {
+                      alert('Có lỗi xảy ra: ' + (data.message || 'Không xác định'));
+                  }
+              })
+              .catch(error => {
+                  console.error('Error:', error);
+                  alert('Có lỗi xảy ra khi xác nhận hủy lịch');
+              });
+          }
+
+          function rejectCancellation(appointmentId) {
+              if (!confirm('Từ chối yêu cầu hủy và giữ lại lịch hẹn này?')) {
+                  return;
+              }
+              fetch(`/appointments/${appointmentId}/reject-cancel`, {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json',
+                      'Accept': 'application/json',
+                      'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                  }
+              })
+              .then(response => response.json())
+              .then(data => {
+                  if (data.success) {
+                      alert(data.message || 'Đã từ chối yêu cầu hủy lịch!');
+                      location.reload();
+                  } else {
+                      alert('Có lỗi xảy ra: ' + (data.message || 'Không xác định'));
+                  }
+              })
+              .catch(error => {
+                  console.error('Error:', error);
+                  alert('Có lỗi xảy ra khi từ chối yêu cầu hủy');
+              });
           }
 
           function cancelAppointment(appointmentId) {
@@ -1487,7 +1542,7 @@
                 formMethod.value = 'PUT';
                 form.action = `/doctor/work-schedule/${id}`;
                 document.getElementById('scheduleId').value = id;
-                document.getElementById('scheduleTime').value = time;
+                document.getElementById('scheduleTime').value = String(time || '').slice(0, 5);
                 document.getElementById('maxBooking').value = maxBooking;
                 
                 // Sử dụng tham số được truyền vào
@@ -1539,10 +1594,13 @@
                 
                 const formData = new FormData(this);
                 const url = this.action;
-                const method = this.querySelector('input[name="_method"]').value || 'POST';
+                const timeVal = formData.get('time');
+                if (timeVal) {
+                    formData.set('time', String(timeVal).slice(0, 5));
+                }
                 
                 fetch(url, {
-                    method: method,
+                    method: 'POST',
                     body: formData,
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
@@ -1673,9 +1731,10 @@
                                                     <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                                         Ngày sinh
                                                     </label>
-                                                    <input type="date" name="birthday"
+                                                    <input type="date" name="date_of_birth"
                                                         class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-4 py-3 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary focus:border-transparent">
                                                 </div>
+                                                <input type="hidden" name="statusId" value="2">
                                             </div>
                                             
                                             <!-- Thông tin lịch hẹn -->
@@ -1812,7 +1871,8 @@
                         closeCreateAppointmentModal();
                         location.reload(); // Reload trang để hiển thị lịch hẹn mới
                     } else {
-                        alert('Lỗi: ' + (data.message || 'Không thể tạo lịch hẹn'));
+                        const firstValidationErr = data.errors ? Object.values(data.errors).flat()[0] : null;
+                        alert('Lỗi: ' + (firstValidationErr || data.message || 'Không thể tạo lịch hẹn'));
                     }
                 })
                 .catch(error => {

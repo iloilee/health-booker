@@ -76,6 +76,22 @@
         </span>
     </div>
 
+    @if(session('error'))
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('admin.appointments.update', $appointment->id) }}" id="editForm">
         @csrf
         @method('PUT')
@@ -372,7 +388,7 @@ function loadAvailableTimes() {
     const doctorId = document.getElementById('doctorSelect').value;
     const date = document.getElementById('dateBooking').value;
     const timeSelect = document.getElementById('timeSelect');
-    const currentSelectedTime = "{{ $appointment->timeBooking }}";
+    const currentTimeValue = "{{ $appointment->timeBooking }}";
     
     if (!doctorId || !date) {
         timeSelect.innerHTML = '<option value="">Chọn giờ hẹn</option>';
@@ -404,7 +420,6 @@ function loadAvailableTimes() {
             
             if (data.times && data.times.length > 0) {
                 // Format current time để so sánh
-                let currentTimeValue = "{{ $appointment->timeBooking }}";
                 let currentTimeForCompare = currentTimeValue;
                 if (currentTimeValue.length == 8) {
                     currentTimeForCompare = currentTimeValue.substring(0, 5);
@@ -498,30 +513,14 @@ document.getElementById('statusSelect').addEventListener('change', function() {
     }
 });
 
-// Xử lý form submit với toast notification mới
+// Xử lý form submit trực tiếp tới server
 document.getElementById('editForm').addEventListener('submit', function(e) {
-    // Cho phép validation của HTML5 hoạt động
     if (!this.checkValidity()) {
         this.reportValidity();
         return;
     }
-    
-    e.preventDefault();
-    
-    const form = this;
+
     const submitBtn = document.getElementById('submitButton');
-    const toast = document.getElementById('toast');
-    const toastMessage = document.getElementById('toast-message');
-    const progress = document.getElementById('toast-progress');
-    const duration = 3000;
-    let start;
-    
-    // Cập nhật nội dung toast
-    toastMessage.textContent = 'Cập nhật lịch hẹn thành công!';
-    toast.classList.remove('bg-red-500', 'bg-yellow-500');
-    toast.classList.add('bg-green-500');
-    
-    // Disable button và hiển thị loading
     submitBtn.disabled = true;
     submitBtn.innerHTML = `
         <div class="flex items-center justify-center gap-2">
@@ -529,40 +528,6 @@ document.getElementById('editForm').addEventListener('submit', function(e) {
             Đang xử lý...
         </div>
     `;
-    
-    // Hiển thị toast
-    toast.classList.remove('hidden', 'opacity-0', 'translate-x-10');
-    toast.classList.add('opacity-100', 'translate-x-0');
-    
-    // Reset progress bar
-    progress.style.width = '100%';
-    
-    // Animation progress bar
-    function animateProgress(timestamp) {
-        if (!start) start = timestamp;
-        const elapsed = timestamp - start;
-        const percent = Math.max(0, 100 - (elapsed / duration * 100));
-        progress.style.width = percent + '%';
-
-        if (elapsed < duration) {
-            requestAnimationFrame(animateProgress);
-        }
-    }
-    
-    // Bắt đầu progress bar animation
-    requestAnimationFrame(animateProgress);
-    
-    // Gửi form sau 3 giây
-    setTimeout(() => {
-        closeToast();
-        
-        // Enable button lại
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Cập nhật lịch hẹn';
-        
-        // Submit form
-        form.submit();
-    }, duration);
 });
 
 // Hàm closeToast global

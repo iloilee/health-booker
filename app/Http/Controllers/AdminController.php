@@ -77,7 +77,7 @@ class AdminController extends Controller
         }
 
         // Phân trang
-        $doctors = $query->paginate(10);
+        $doctors = $query->paginate(10)->withQueryString();
         $specializations = Specialization::all();
 
         return view('admin.manage-doctors', compact('doctors', 'specializations','clinics'));

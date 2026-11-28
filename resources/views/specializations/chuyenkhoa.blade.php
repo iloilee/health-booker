@@ -24,10 +24,10 @@
                                 <div class="p-6 flex-grow">
                                     <div class="flex flex-col items-center text-center">
                                         <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                                            @if($specialization->image)
-                                            <img src="{{ $specialization->image }}" alt="{{ $specialization->name }}" class="w-12 h-12 object-cover rounded-lg">
+                                            @if($specialization->image_url)
+                                            <img src="{{ $specialization->image_url }}" alt="{{ $specialization->name }}" class="w-12 h-12 object-cover rounded-lg">
                                             @else
-                                            <span class="material-symbols-outlined !text-4xl text-primary">medical_services</span>
+                                            <span class="material-symbols-outlined !text-4xl text-primary">{{ $specialization->default_icon }}</span>
                                             @endif
                                         </div>
                                         <h3 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">

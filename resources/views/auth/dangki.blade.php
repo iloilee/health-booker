@@ -13,9 +13,16 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0..200"
+      rel="stylesheet"
+    />
     <style>
       body {
         font-family: "Manrope", sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
       }
     </style>
     <script id="tailwind-config">
@@ -126,6 +133,15 @@
             }, duration);
           </script>
         @endif
+        @if ($errors->any())
+          <div class="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+            <ul class="list-disc pl-5 space-y-1">
+              @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+              @endforeach
+            </ul>
+          </div>
+        @endif
         <form class="mt-8 space-y-6" method="POST" action="{{ route('register.post') }}">
           @csrf
           <div>
@@ -138,6 +154,7 @@
               class="block w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-primary dark:focus:ring-primary"
               name ="name"
               id="full-name"
+              value="{{ old('name') }}"
               placeholder="Họ tên của bạn"
               required pattern="^[A-Za-zÀ-ỹ\s]+$" maxlength="255"
               title="Tên chỉ chứa chữ và khoảng trắng, tối đa 255 ký tự"
@@ -154,6 +171,7 @@
               class="block w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-primary dark:focus:ring-primary"
               name="email"
               id="email"
+              value="{{ old('email') }}"
               placeholder="email@example.com"
               required
               type="email"
@@ -258,38 +276,32 @@
         </p>
       </div>
     </div>
+    <script>
+    document.getElementById('toggle-password')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        const passwordInput = document.getElementById('password');
+        const icon = document.getElementById('toggle-password-icon');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.textContent = 'visibility';
+        } else {
+            passwordInput.type = 'password';
+            icon.textContent = 'visibility_off';
+        }
+    });
+
+    document.getElementById('toggle-confirm-password')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        const confirmInput = document.getElementById('confirm-password');
+        const icon = document.getElementById('toggle-confirm-password-icon');
+        if (confirmInput.type === 'password') {
+            confirmInput.type = 'text';
+            icon.textContent = 'visibility';
+        } else {
+            confirmInput.type = 'password';
+            icon.textContent = 'visibility_off';
+        }
+    });
+    </script>
   </body>
 </html>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0..200" rel="stylesheet" />
-<style>
-  .material-symbols-outlined {
-    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
-  }
-</style>
-<script>
-document.getElementById('toggle-password')?.addEventListener('click', function(e) {
-    e.preventDefault();
-    const passwordInput = document.getElementById('password');
-    const icon = document.getElementById('toggle-password-icon');
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        icon.textContent = 'visibility';
-    } else {
-        passwordInput.type = 'password';
-        icon.textContent = 'visibility_off';
-    }
-});
-
-document.getElementById('toggle-confirm-password')?.addEventListener('click', function(e) {
-    e.preventDefault();
-    const confirmInput = document.getElementById('confirm-password');
-    const icon = document.getElementById('toggle-confirm-password-icon');
-    if (confirmInput.type === 'password') {
-        confirmInput.type = 'text';
-        icon.textContent = 'visibility';
-    } else {
-        confirmInput.type = 'password';
-        icon.textContent = 'visibility_off';
-    }
-});
-</script>

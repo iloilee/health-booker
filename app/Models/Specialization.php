@@ -43,14 +43,24 @@ class Specialization extends Model
         if (filter_var($this->image, FILTER_VALIDATE_URL)) {
             return $this->image;
         }
-        
+
+        $clean = ltrim((string) $this->image, '/');
+
         // Nếu là đường dẫn storage (bắt đầu bằng storage/)
-        if (strpos($this->image, 'storage/') === 0) {
-            return asset($this->image);
+        if (strpos($clean, 'storage/') === 0) {
+            return file_exists(public_path($clean)) ? asset($clean) : null;
         }
-        
-        // Nếu chỉ là tên file
-        return asset('storage/specializations/' . $this->image);
+
+        $relative = strpos($clean, 'specializations/') === 0
+            ? 'storage/' . $clean
+            : 'storage/specializations/' . $clean;
+
+        return file_exists(public_path($relative)) ? asset($relative) : null;
+    }
+
+    public function getDefaultIconAttribute()
+    {
+        return $this->getDefaultIcon();
     }
 
     /**

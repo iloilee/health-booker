@@ -32,11 +32,11 @@
             </form>
         </div>
     </div>
-    {{-- <a href="{{ route('admin.reports.export', ['filter' => $filter, 'start_date' => $startDate, 'end_date' => $endDate]) }}" 
-       class="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary/90 transition-colors">
+    <a href="{{ route('admin.reports.export', ['filter' => $filter, 'start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')]) }}" 
+       class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 min-h-[44px] text-sm font-medium text-white shadow-sm hover:bg-primary/90 transition-colors">
         <span class="material-symbols-outlined !text-xl">download</span>
-        Xuất báo cáo
-    </a> --}}
+        Xuất báo cáo CSV
+    </a>
 </div>
 
 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -163,20 +163,23 @@
             <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Thống kê cuộc hẹn (Tuần này)</h3>
         </div>
         <div class="relative h-64 w-full">
-            <div class="absolute inset-0 flex flex-col justify-between text-xs text-slate-400">
-                @for($i = 100; $i >= 0; $i -= 25)
-                    <div class="border-b border-dashed border-slate-200 dark:border-slate-700 pb-2">
-                        <span>{{ $i }}</span>
+            @php $yMax = $weeklyMax ?? 100; @endphp
+            <div class="absolute inset-0 flex flex-col justify-between pb-6 text-xs text-slate-400">
+                @for($step = 4; $step >= 0; $step--)
+                    <div class="border-b border-dashed border-slate-200 dark:border-slate-700 pb-1">
+                        <span>{{ (int) round(($yMax / 4) * $step) }}</span>
                     </div>
                 @endfor
             </div>
-            <div class="absolute inset-0 flex items-end justify-around px-4 pt-6">
+            <div class="absolute inset-0 flex items-end justify-around px-4 sm:px-8 pt-4">
                 @foreach($weeklyAppointments as $day)
-                <div class="group relative flex w-8 flex-col items-center justify-end gap-2">
-                    <div class="relative w-full rounded-t bg-primary/20 dark:bg-primary/30 transition-all duration-300 group-hover:bg-primary"
-                         style="height: {{ $day['percentage'] }}%">
-                        <div class="absolute -top-8 left-1/2 hidden -translate-x-1/2 rounded bg-slate-800 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 group-hover:block whitespace-nowrap z-10">
-                            {{ $day['count'] }}
+                <div class="group relative flex h-full w-8 sm:w-10 flex-col items-center justify-end gap-2">
+                    <div class="flex-1 w-full flex items-end">
+                        <div class="relative w-full rounded-t bg-primary/30 dark:bg-primary/40 transition-all duration-300 group-hover:bg-primary"
+                             style="height: {{ $day['percentage'] }}%; min-height: {{ $day['count'] > 0 ? '4px' : '0px' }};">
+                            <div class="absolute -top-8 left-1/2 hidden -translate-x-1/2 rounded bg-slate-800 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 group-hover:block whitespace-nowrap z-10">
+                                {{ $day['count'] }} lịch
+                            </div>
                         </div>
                     </div>
                     <span class="text-xs font-medium text-slate-500">{{ $day['dayName'] }}</span>
@@ -237,6 +240,7 @@
                                     <img 
                                         src="{{ $doctor['avatar'] }}" 
                                         alt="Avatar {{ $doctor['name'] }}"
+                                        onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"
                                         class="h-full w-full object-cover"
                                     >
                                 @else

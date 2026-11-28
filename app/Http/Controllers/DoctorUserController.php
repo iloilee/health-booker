@@ -57,7 +57,7 @@ class DoctorUserController extends Controller
         }
         
         // Phân trang (12 bác sĩ mỗi trang)
-        $doctors = $query->paginate(12);
+        $doctors = $query->paginate(12)->withQueryString();
         
         // Lấy danh sách chuyên khoa cho dropdown
         $specializations = Specialization::all();
@@ -77,26 +77,38 @@ class DoctorUserController extends Controller
 
     public function show($id)
     {
-        $doctorInfo = DoctorUser::with([
+        $relations = [
             'user',
             'specialization',
             'clinic',
-            'feedbacks.patient.user' 
-        ])->where('doctorId', $id)  
-        ->firstOrFail();
+            'feedbacks.patient.user'
+        ];
+
+        $doctorInfo = DoctorUser::with($relations)
+            ->where('doctorId', $id)
+            ->first();
+
+        if (!$doctorInfo) {
+            $doctorInfo = DoctorUser::with($relations)->findOrFail($id);
+        }
 
         $feedbacks = Feedback::with('patient.user')
-            ->where('doctorId', $id)
-            ->whereNotNull('content') 
+            ->where('doctorId', $doctorInfo->id)
+            ->whereNotNull('content')
             ->orderBy('created_at', 'desc')
-            ->paginate(5); 
+            ->paginate(5)
+            ->withQueryString();
 
-        $totalReviews = Feedback::where('doctorId', $id)->count();
+        $totalReviews = Feedback::where('doctorId', $doctorInfo->id)->count();
+        $averageRating = $totalReviews > 0
+            ? round((float) Feedback::where('doctorId', $doctorInfo->id)->avg('rating'), 1)
+            : 0.0;
 
         return view('products.bacsi-chitiet', compact(
-            'doctorInfo', 
+            'doctorInfo',
             'feedbacks',
-            'totalReviews'
+            'totalReviews',
+            'averageRating'
         ));
     }
 
@@ -171,11 +183,15 @@ class DoctorUserController extends Controller
     
     public function dashboard()
     {
-        $user = Auth::user(); 
+        $user = Auth::user();
 
         $doctor = DoctorUser::with(['user', 'specialization', 'clinic'])
             ->where('doctorId', $user->id)
             ->first();
+
+        if (!$doctor) {
+            return redirect()->route('home')->with('error', 'Không tìm thấy hồ sơ bác sĩ.');
+        }
         
         $appointments = Patient::where('doctorId', $doctor->id)
             ->whereDate('dateBooking', '>=', now())
@@ -187,12 +203,6 @@ class DoctorUserController extends Controller
         $schedules = Schedule::where('doctorId', $doctor->id)->get();
 
         $workStatus = $this->getTodayWorkStatus();
-        // lấy feedback gần đây và yêu cầu hủy lịch
-        $doctor = DoctorUser::where('doctorId', $user->id)->first();
-    
-        if (!$doctor) {
-            return redirect()->route('home');
-        }
         
         $recentFeedbacks = DB::table('feedbacks')
             ->join('patients', 'feedbacks.patientId', '=', 'patients.id')
@@ -229,11 +239,16 @@ class DoctorUserController extends Controller
     
     public function profile()
     {
-        $user = Auth::user(); 
+        $user = Auth::user();
 
         $doctor = DoctorUser::with(['user', 'specialization', 'clinic'])
             ->where('doctorId', $user->id)
             ->first();
+
+        if (!$doctor) {
+            return redirect()->route('home')->with('error', 'Không tìm thấy hồ sơ bác sĩ.');
+        }
+
         $appointments = Patient::where('doctorId', $doctor->id)
             ->whereDate('dateBooking', '>=', now())
             ->orderBy('dateBooking', 'asc')
@@ -254,13 +269,16 @@ class DoctorUserController extends Controller
         $user = Auth::user();
 
         $doctor = DoctorUser::where('doctorId', $user->id)->first();
+        if (!$doctor) {
+            return back()->with('error', 'Không tìm thấy hồ sơ bác sĩ.');
+        }
 
         $request->validate([
             'name' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
-            'gender' => 'nullable|in:Nam,Nữ',
+            'gender' => 'nullable|in:Nam,Nữ,Khác',
             'date_of_birth' => 'nullable|date',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
@@ -312,7 +330,17 @@ class DoctorUserController extends Controller
      */
     public function getTodayWorkStatus()
     {
-        $doctor = DoctorUser::where('doctorId', auth()->id())->first(); 
+        $doctor = DoctorUser::where('doctorId', auth()->id())->first();
+        if (!$doctor) {
+            return [
+                'completed_appointments' => 0,
+                'total_appointments' => 0,
+                'remaining_work_time' => 0,
+                'remaining_work_time_text' => 'Chưa có lịch làm việc',
+                'is_online' => false
+            ];
+        }
+
         $doctorId = $doctor->id;
         
         $completedAppointments = Patient::where('doctorId', $doctorId)
@@ -342,21 +370,36 @@ class DoctorUserController extends Controller
         $now = Carbon::now();
         $today = $now->format('Y-m-d');
         
-        $schedule = Schedule::where('doctorId', $doctorId)
-            ->where(function($query) use ($now) {
-                $query->where('date', $now->format('Y-m-d'));
-            })
-            ->first();
-        if (!$schedule) {
+        $todayTimes = Schedule::where('doctorId', $doctorId)
+            ->whereDate('date', $today)
+            ->orderBy('time')
+            ->pluck('time')
+            ->map(fn ($t) => substr((string) $t, 0, 5))
+            ->filter(fn ($t) => preg_match('/^\d{2}:\d{2}$/', $t))
+            ->values();
+
+        if ($todayTimes->isEmpty()) {
             $morningStart = Carbon::createFromTime(7, 0, 0);
             $morningEnd = Carbon::createFromTime(11, 0, 0);
             $afternoonStart = Carbon::createFromTime(13, 0, 0);
             $afternoonEnd = Carbon::createFromTime(17, 0, 0);
         } else {
-            $morningStart = Carbon::parse($today . ' ' . $schedule->morning_start);
-            $morningEnd = Carbon::parse($today . ' ' . $schedule->morning_end);
-            $afternoonStart = Carbon::parse($today . ' ' . $schedule->afternoon_start);
-            $afternoonEnd = Carbon::parse($today . ' ' . $schedule->afternoon_end);
+            $morningTimes = $todayTimes->filter(fn ($t) => $t < '12:00')->values();
+            $afternoonTimes = $todayTimes->filter(fn ($t) => $t >= '12:00')->values();
+
+            $morningStart = $morningTimes->isNotEmpty()
+                ? Carbon::parse($today . ' ' . $morningTimes->first())
+                : Carbon::createFromTime(7, 0, 0);
+            $morningEnd = $morningTimes->isNotEmpty()
+                ? Carbon::parse($today . ' ' . $morningTimes->last())->addHour()
+                : Carbon::createFromTime(7, 0, 0);
+
+            $afternoonStart = $afternoonTimes->isNotEmpty()
+                ? Carbon::parse($today . ' ' . $afternoonTimes->first())
+                : Carbon::createFromTime(17, 0, 0);
+            $afternoonEnd = $afternoonTimes->isNotEmpty()
+                ? Carbon::parse($today . ' ' . $afternoonTimes->last())->addHour()
+                : Carbon::createFromTime(17, 0, 0);
         }
         
 
@@ -654,8 +697,11 @@ class DoctorUserController extends Controller
     {
         try {
             $request->validate([
-                'time' => 'required|date_format:H:i',
+                'time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
                 'maxBooking' => 'nullable|integer|min:1'
+            ], [
+                'time.required' => 'Vui lòng chọn giờ làm việc',
+                'time.regex' => 'Định dạng giờ làm việc không hợp lệ (HH:MM)'
             ]);
             
             $schedule = Schedule::find($id);
@@ -671,16 +717,37 @@ class DoctorUserController extends Controller
             $doctor = DoctorUser::where('doctorId', $user->id)->first();
             
             // Kiểm tra quyền
-            if ($schedule->doctorId != $doctor->id) {
+            if (!$doctor || $schedule->doctorId != $doctor->id) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Bạn không có quyền cập nhật lịch này'
                 ], 403);
             }
+
+            $normalizedTime = substr((string) $request->time, 0, 5) . ':00';
+            $duplicate = Schedule::where('doctorId', $doctor->id)
+                ->whereDate('date', Carbon::parse($schedule->date)->format('Y-m-d'))
+                ->where('time', $normalizedTime)
+                ->where('id', '!=', $schedule->id)
+                ->exists();
+
+            if ($duplicate) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Đã có lịch làm việc cho thời gian này'
+                ], 400);
+            }
+
+            if ($request->filled('maxBooking') && (int) $request->maxBooking < (int) $schedule->sumBooking) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Số lượng bệnh nhân tối đa không được nhỏ hơn số đã đặt (' . $schedule->sumBooking . ')'
+                ], 400);
+            }
             
             // Cập nhật
             $schedule->update([
-                'time' => $request->time,
+                'time' => $normalizedTime,
                 'maxBooking' => $request->maxBooking ?? $schedule->maxBooking
             ]);
             
@@ -690,10 +757,15 @@ class DoctorUserController extends Controller
                 'data' => $schedule
             ]);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?? 'Dữ liệu không hợp lệ'
+            ], 422);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Có lỗi xảy ra: ' . $e->getMessage()
+                'message' => 'Có lỗi xảy ra khi cập nhật lịch làm việc'
             ], 500);
         }
     }
@@ -717,7 +789,7 @@ class DoctorUserController extends Controller
             $doctor = DoctorUser::where('doctorId', $user->id)->first();
             
             // Kiểm tra quyền
-            if ($schedule->doctorId != $doctor->id) {
+            if (!$doctor || $schedule->doctorId != $doctor->id) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Bạn không có quyền xóa lịch này'

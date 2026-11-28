@@ -54,6 +54,7 @@
         },
       };
     </script>
+    @stack('styles')
   </head>
   <body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-50">
     <div id="adminSidebarBackdrop" class="fixed inset-0 z-40 bg-slate-900/50 hidden lg:hidden"></div>
@@ -192,7 +193,8 @@
                 <img
                   alt="Admin avatar"
                   class="h-9 w-9 rounded-full object-cover shrink-0"
-                  src="{{ Auth::user()->avatar ?? asset('images/default.jpg') }}"
+                  src="{{ Auth::user()->avatar_url }}"
+                  onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"
                 />
                 <div class="hidden sm:block text-right">
                   <p class="text-sm font-medium max-w-[140px] truncate">{{ Auth::user()->name }}</p>
@@ -241,6 +243,7 @@
     </div>
 
     @stack('toast-scripts')
+    @stack('scripts')
 
     <script>
       document.addEventListener("DOMContentLoaded", function () {

@@ -53,7 +53,7 @@ class DoctorSearchController extends Controller
 
         $query->orderByDesc('experience_years')->orderBy('doctorId');
 
-        $doctors = $query->paginate($perPage);
+        $doctors = $query->paginate($perPage)->withQueryString();
 
         if ($request->ajax()) {
             return response()->json([

@@ -11,29 +11,32 @@ class PatientController extends Controller
     public function index()
     {
         $user = auth()->user();
-        
-        // Lấy danh sách cuộc hẹn sắp tới (dựa trên user email hoặc phone)
-        $upcomingAppointments = Patient::where(function($query) use ($user) {
-            $query->where('email', $user->email)
-                  ->orWhere('phone', $user->phone);
-        })
-        ->where('dateBooking', '>=', now()->format('Y-m-d'))
-        ->whereNull('cancellation_reason')
-        ->orderBy('dateBooking')
-        ->orderBy('timeBooking')
-        ->take(5)
-        ->get();
+
+        $ownershipFilter = function ($query) use ($user) {
+            $query->where('userId', $user->id)
+                ->orWhere(function ($q) use ($user) {
+                    $q->whereNull('userId')->where('email', $user->email);
+                });
+        };
+
+        // Lấy danh sách cuộc hẹn sắp tới
+        $upcomingAppointments = Patient::with(['doctor.user', 'doctor.specialization', 'status'])
+            ->where($ownershipFilter)
+            ->whereDate('dateBooking', '>=', now()->format('Y-m-d'))
+            ->whereNull('cancellation_reason')
+            ->orderBy('dateBooking')
+            ->orderBy('timeBooking')
+            ->take(5)
+            ->get();
 
         // Lấy lịch sử khám bệnh
-        $medicalHistory = Patient::where(function($query) use ($user) {
-            $query->where('email', $user->email)
-                  ->orWhere('phone', $user->phone);
-        })
-        ->where('dateBooking', '<', now()->format('Y-m-d'))
-        ->whereNull('cancellation_reason')
-        ->orderBy('dateBooking', 'desc')
-        ->take(10)
-        ->get();
+        $medicalHistory = Patient::with(['doctor.user', 'doctor.specialization', 'status'])
+            ->where($ownershipFilter)
+            ->whereDate('dateBooking', '<', now()->format('Y-m-d'))
+            ->whereNull('cancellation_reason')
+            ->orderBy('dateBooking', 'desc')
+            ->take(10)
+            ->get();
 
         return view('auth.benhnhanlog', compact('user', 'upcomingAppointments', 'medicalHistory'));
     }
@@ -85,15 +88,22 @@ class PatientController extends Controller
             $user->load('extraInfo');
         }
         
+        $ownershipFilter = function ($query) use ($user) {
+            $query->where('userId', $user->id)
+                ->orWhere(function ($q) use ($user) {
+                    $q->whereNull('userId')->where('email', $user->email);
+                });
+        };
+
         // Lấy patient MỚI NHẤT để hiển thị thông tin chung
-        $latestPatient = Patient::with(['doctor', 'status'])
-            ->where('userId', $user->id)
+        $latestPatient = Patient::with(['doctor.user', 'doctor.specialization', 'status'])
+            ->where($ownershipFilter)
             ->latest('created_at')
             ->first();
         
         // Lấy tất cả patients để hiển thị lịch sử
-        $allPatients = Patient::with(['doctor', 'status'])
-            ->where('userId', $user->id)
+        $allPatients = Patient::with(['doctor.user', 'doctor.specialization', 'status'])
+            ->where($ownershipFilter)
             ->orderBy('dateBooking', 'desc')
             ->get();
         

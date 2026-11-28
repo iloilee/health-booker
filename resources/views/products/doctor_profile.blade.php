@@ -147,7 +147,7 @@
 
         <div class="relative">
             <div id="doctorMenuBtn" class="flex items-center gap-3 cursor-pointer">
-                <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" class="w-10 h-10 rounded-full object-cover">
+                <img src="{{ $doctor->user->avatar_url }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'" class="w-10 h-10 rounded-full object-cover">
                 <div class="text-sm">
                     <p class="font-bold text-slate-900 dark:text-slate-50">{{ $doctor->user->name }}</p>
                     <p class="text-slate-500 dark:text-slate-400">{{ $doctor->specialization->name }}</p>
@@ -189,7 +189,7 @@
     </div>
     <div id="doctorMobileMenu" class="md:hidden hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark px-4 py-3 space-y-1 shadow-lg">
         <div class="flex items-center gap-3 px-2 py-2 border-b border-slate-100 dark:border-slate-800 mb-2">
-            <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" class="w-10 h-10 rounded-full object-cover" alt="Avatar">
+            <img src="{{ $doctor->user->avatar_url }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'" class="w-10 h-10 rounded-full object-cover" alt="Avatar">
             <div class="min-w-0">
                 <p class="text-sm font-bold text-slate-900 dark:text-slate-50 truncate">{{ $doctor->user->name }}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ $doctor->specialization->name }}</p>
@@ -208,6 +208,25 @@
 <!-- END: MainHeader -->
 <!-- BEGIN: MainContent -->
 <main class="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+@if(session('success'))
+    <div class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+        {{ session('success') }}
+    </div>
+@endif
+@if(session('error'))
+    <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        {{ session('error') }}
+    </div>
+@endif
+@if($errors->any())
+    <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <ul class="list-disc pl-5 space-y-1">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 <!-- Page Title and Actions -->
 <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
 <h2 class="font-bold text-hb-text-primary text-2xl sm:text-3xl">Chỉnh sửa Hồ sơ Bác sĩ</h2>
@@ -231,7 +250,7 @@
 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
 <!-- Profile Picture -->
 <div class="relative flex-shrink-0">
-<img id="avatarPreview" alt="Avatar bác sĩ" class="w-20 h-20 rounded-full object-cover" src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}"/>
+<img id="avatarPreview" alt="Avatar bác sĩ" class="w-20 h-20 rounded-full object-cover" src="{{ $doctor->user->avatar_url }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"/>
 <button type="button" id="avatarEditBtn" class="absolute bottom-0 right-0 bg-hb-blue text-white w-6 h-6 rounded-full flex items-center justify-center border-2 border-white hover:bg-blue-600 transition">
 <i class="fas fa-pencil-alt text-xs"></i>
 </button>
@@ -248,9 +267,10 @@
 <div>
 <label class="block text-sm text-hb-text-secondary mb-1 font-semibold" for="gender">Giới tính</label>
 <select class="w-full border-gray-300 rounded-md shadow-sm focus:ring-hb-blue focus:border-hb-blue" id="gender" name="gender" disabled>
-<option>Nữ</option>
-<option>Nam</option>
-<option>Khác</option>
+@php $currentGender = old('gender', $doctor->user->gender); @endphp
+<option value="Nam" {{ $currentGender === 'Nam' ? 'selected' : '' }}>Nam</option>
+<option value="Nữ" {{ $currentGender === 'Nữ' ? 'selected' : '' }}>Nữ</option>
+<option value="Khác" {{ $currentGender === 'Khác' ? 'selected' : '' }}>Khác</option>
 </select>
 </div>
 <div>
@@ -320,8 +340,9 @@
             @foreach($feedbacks as $feedback)
             <div class="flex items-center space-x-3">
                 <img alt="Avatar bệnh nhân" 
-                     class="w-10 h-10 rounded-full" 
-                     src="{{ $feedback->patient->user->avatar ?? asset('images/default.jpg') }}"/>
+                     class="w-10 h-10 rounded-full object-cover" 
+                     src="{{ $feedback->patient?->user?->avatar_url ?? asset('images/default-avatar.jpg') }}"
+                     onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"/>
                 <div class="flex-grow">
                     <p class="font-semibold text-sm">
                         {{ $feedback->patient->user->name ?? $feedback->patient->name ?? 'Khách hàng' }}

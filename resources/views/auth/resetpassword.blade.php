@@ -110,6 +110,20 @@
                                 Vui lòng nhập thông tin để tạo mật khẩu mới.
                             </p>
                         </div>
+                        @if (session('status'))
+                            <div class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                {{ session('status') }}
+                            </div>
+                        @endif
+                        @if ($errors->any())
+                            <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         <form
                             method="POST"
                             action="{{ route('password.update') }}"
@@ -144,6 +158,7 @@
                                             class="relative block w-full appearance-none rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 pl-10 text-slate-900 dark:text-slate-50 placeholder-slate-500 dark:placeholder-slate-400 focus:z-10 focus:border-primary focus:outline-none focus:ring-primary sm:text-sm"
                                             id="email-address"
                                             name="email"
+                                            value="{{ old('email', request('email')) }}"
                                             placeholder="email@example.com"
                                             required
                                             type="email"

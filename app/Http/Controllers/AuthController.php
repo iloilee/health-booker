@@ -50,7 +50,7 @@ class AuthController extends Controller
                     'id' => $user->id,
                     'fullname' => $user->name,   
                     'speciality' => $user->speciality ?? 'Chưa có chuyên khoa',
-                    'avatar' => $user->avatar ?? 'https://via.placeholder.com/150',
+                    'avatar' => $user->avatar_url,
                     'is_active' => $user->is_active ?? 1,
                 ];
                 $request->session()->put('doctor', (object) $doctorData);

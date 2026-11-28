@@ -38,8 +38,9 @@
                                 <!-- Avatar -->
                                 <div class="flex-shrink-0">
                                     <img 
-                                        src="{{ $doctorInfo->avatar ?? $doctorInfo->user->avatar ?? 'https://via.placeholder.com/300x300?text=Doctor' }}" 
+                                        src="{{ $doctorInfo->user->avatar_url ?? asset('images/default-avatar.jpg') }}" 
                                         alt="BS. {{ $doctorInfo->user->name }}"
+                                        onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"
                                         class="w-28 h-28 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white dark:border-slate-700 shadow-lg"
                                     >
                                 </div>
@@ -62,21 +63,30 @@
                                         </div>
                                         
                                         <!-- Rating -->
+                                        @php
+                                            $displayRating = $averageRating ?? 0;
+                                            $fullStars = (int) floor($displayRating);
+                                            $hasHalfStar = ($displayRating - $fullStars) >= 0.5;
+                                        @endphp
                                         <div class="flex flex-col items-center md:items-end">
                                             <div class="flex items-center gap-1">
                                                 <div class="flex text-yellow-500">
                                                     @for($i = 1; $i <= 5; $i++)
-                                                        @if($i <= 4) 
-                                                            <span class="material-symbols-outlined !text-xl">star</span>
+                                                        @if($i <= $fullStars) 
+                                                            <span class="material-symbols-outlined !text-xl" style="font-variation-settings: 'FILL' 1;">star</span>
+                                                        @elseif($hasHalfStar && $i == $fullStars + 1)
+                                                            <span class="material-symbols-outlined !text-xl" style="font-variation-settings: 'FILL' 1;">star_half</span>
                                                         @else
-                                                            <span class="material-symbols-outlined !text-xl">star_half</span>
+                                                            <span class="material-symbols-outlined !text-xl text-slate-300 dark:text-slate-600">star</span>
                                                         @endif
                                                     @endfor
                                                 </div>
-                                                <span class="ml-2 text-lg font-bold text-slate-900 dark:text-slate-50">4.8</span>
+                                                <span class="ml-2 text-lg font-bold text-slate-900 dark:text-slate-50">
+                                                    {{ $totalReviews > 0 ? number_format($displayRating, 1) : '0.0' }}
+                                                </span>
                                             </div>
                                             <span class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                                                (215 đánh giá)
+                                                {{ $totalReviews > 0 ? "({$totalReviews} đánh giá)" : 'Chưa có đánh giá' }}
                                             </span>
                                         </div>
                                     </div>

@@ -35,7 +35,7 @@ class SpecializationController extends Controller
                 $q->where('name', 'LIKE', "%{$keyword}%");
             });
         }
-        $doctors = $query->paginate(6);
+        $doctors = $query->paginate(6)->withQueryString();
 
         return view('specializations.chitiet_chuyenkhoa', compact('specialization', 'doctors', 'keyword'));
     }

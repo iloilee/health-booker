@@ -145,7 +145,8 @@
                 </button>
                 <div class="relative">
                   <div id="doctorMenuBtn" class="flex items-center gap-3 cursor-pointer">
-                      <img src="{{ $user->avatar ?? asset('images/default-avatar.jpg') }}"
+                      <img src="{{ $user->avatar_url }}"
+                           onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"
                            alt="Avatar"
                            class="w-10 h-10 rounded-full object-cover">
                       <div class="text-sm">
@@ -277,8 +278,8 @@
                           <img
                             alt="Avatar bác sĩ"
                             class="h-full w-full object-cover"
-                            src="{{ $appointment->doctor->user->avatar ?? asset('images/default-avatar.jpg') }}"
-                            onerror="this.src='{{ asset('images/default-avatar.jpg') }}'"
+                            src="{{ $appointment->doctor?->user?->avatar_url ?? asset('images/default-avatar.jpg') }}"
+                            onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"
                           />
                         </div>
                       </div>
@@ -501,8 +502,8 @@
                     <img
                       alt="Avatar"
                       class="h-16 w-16 rounded-full object-cover"
-                      src="{{ $user->avatar ?? asset('images/default-avatar.jpg') }}"
-                      onerror="this.src='{{ asset('images/default-avatar.jpg') }}'"
+                      src="{{ $user->avatar_url }}"
+                      onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"
                     />
 
                     <div>
@@ -715,24 +716,6 @@
           });
       }
 
-      document.addEventListener("DOMContentLoaded", function () {
-          const pBtn = document.getElementById("patientMobileMenuBtn");
-          const pMenu = document.getElementById("patientMobileMenu");
-          const pIcon = document.getElementById("patientMobileMenuIcon");
-          if (pBtn && pMenu) {
-              pBtn.addEventListener("click", function (e) {
-                  e.stopPropagation();
-                  const isHidden = pMenu.classList.toggle("hidden");
-                  if (pIcon) pIcon.textContent = isHidden ? "menu" : "close";
-              });
-              document.addEventListener("click", function (e) {
-                  if (!pMenu.classList.contains("hidden") && !pBtn.contains(e.target) && !pMenu.contains(e.target)) {
-                      pMenu.classList.add("hidden");
-                      if (pIcon) pIcon.textContent = "menu";
-                  }
-              });
-          }
-      });
       </script>
   </body>
 </html>

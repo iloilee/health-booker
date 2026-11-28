@@ -37,20 +37,27 @@ class SocialController extends Controller
         }
 
         // Find or create user (use `roleId` column as defined in migration)
+        $patientRoleId = Role::where('name', 'PATIENT')->first()?->id ?? 3;
+
         $user = User::firstOrCreate(
             ['email' => $googleUser->getEmail()],
             [
                 'name' => $googleUser->getName() ?? 'Google User',
                 'password' => Hash::make('social_' . uniqid()),
-                'avatar' => $googleUser->getAvatar() ?? 'https://via.placeholder.com/150?text=Avatar',
-                'roleId' => Role::where('name', 'PATIENT')->first()?->id ?? 1, // Default to PATIENT role
+                'avatar' => $googleUser->getAvatar(),
+                'roleId' => $patientRoleId,
+                'isActive' => true,
             ]
         );
 
+        // Kiểm tra trạng thái khóa tài khoản
+        if (!$user->isActive) {
+            return redirect()->route('login')->with('error', 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.');
+        }
+
         // Ensure user has a role (check `roleId`)
         if (!$user->roleId) {
-            $patientRole = Role::where('name', 'PATIENT')->first();
-            $user->update(['roleId' => $patientRole->id ?? 1]);
+            $user->update(['roleId' => $patientRoleId]);
         }
 
         Auth::login($user, remember: true);
@@ -64,7 +71,7 @@ class SocialController extends Controller
                 'id' => $user->id,
                 'fullname' => $user->name,
                 'speciality' => $user->speciality ?? 'Chưa có chuyên khoa',
-                'avatar' => $user->avatar ?? 'https://via.placeholder.com/150',
+                'avatar' => $user->avatar_url,
                 'isActive' => $user->isActive ?? true,
             ];
             session()->put('doctor', (object) $doctorData);
@@ -82,7 +89,7 @@ class SocialController extends Controller
         $role = $user->role?->name;
 
         return match ($role) {
-            'ADMIN' => redirect()->route('quantrivienlog'),
+            'ADMIN' => redirect()->route('admin.dashboard'),
             'DOCTOR' => redirect()->route('bacsilog'),
             'PATIENT' => redirect()->route('benhnhanlog'),
             'SUPPORTER' => redirect()->route('home'),

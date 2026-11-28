@@ -79,7 +79,8 @@
                         <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4">
                           <img alt="Portrait of Dr. {{ $doctor->name }}" 
                                class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover shrink-0" 
-                               src="{{ $doctor->user->avatar ?? $doctor->avatar ?? 'https://via.placeholder.com/150' }}">
+                               src="{{ $doctor->avatar_url }}"
+                               onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'">
                           <div class="flex-1 min-w-0">
                             <h3 class="text-lg font-bold text-slate-900 dark:text-slate-50 break-words">
                               BS. {{ $doctor->name }}

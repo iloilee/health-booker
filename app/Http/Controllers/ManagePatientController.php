@@ -34,7 +34,7 @@ class ManagePatientController extends Controller
             $query->where('isActive', false);
         }
 
-        $patients = $query->orderByDesc('created_at')->paginate(10);
+        $patients = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
 
         return view('admin.manage-patients', compact('patients'));
     }

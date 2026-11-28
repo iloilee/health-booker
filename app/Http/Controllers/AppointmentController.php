@@ -9,7 +9,9 @@ use App\Models\DoctorUser;
 use App\Models\Specialization;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
 class AppointmentController extends Controller
@@ -119,6 +121,28 @@ class AppointmentController extends Controller
         return $statuses[$statusId] ?? ['text' => 'Không xác định', 'class' => 'slate'];
     }
 
+    private function authorizeAppointmentAccess(Patient $appointment): bool
+    {
+        $user = Auth::user();
+        $role = $user?->role?->name;
+
+        if ($role === 'ADMIN') {
+            return true;
+        }
+
+        if ($role === 'DOCTOR') {
+            $doctor = DoctorUser::where('doctorId', $user->id)->first();
+            return $doctor && (int) $appointment->doctorId === (int) $doctor->id;
+        }
+
+        return false;
+    }
+
+    private function formatScheduleDate($date): ?string
+    {
+        return $date ? Carbon::parse($date)->format('Y-m-d') : null;
+    }
+
     /**
      * Xác nhận lịch hẹn (AJAX)
      */
@@ -126,6 +150,13 @@ class AppointmentController extends Controller
     {
         try {
             $appointment = Patient::findOrFail($id);
+
+            if (!$this->authorizeAppointmentAccess($appointment)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bạn không có quyền xác nhận lịch hẹn này'
+                ], 403);
+            }
             
             // Chỉ xác nhận lịch ở trạng thái chờ xác nhận
             if ($appointment->statusId != 1) {
@@ -149,7 +180,7 @@ class AppointmentController extends Controller
             \Log::error('Error confirming appointment: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Có lỗi xảy ra: ' . $e->getMessage()
+                'message' => 'Có lỗi xảy ra khi xác nhận lịch hẹn'
             ], 500);
         }
     }
@@ -165,6 +196,13 @@ class AppointmentController extends Controller
             ]);
             
             $appointment = Patient::findOrFail($id);
+
+            if (!$this->authorizeAppointmentAccess($appointment)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bạn không có quyền hủy lịch hẹn này'
+                ], 403);
+            }
             
             // Chỉ hủy lịch chưa hoàn thành và chưa hủy
             if ($appointment->statusId == 3 || $appointment->statusId == 4) {
@@ -174,21 +212,26 @@ class AppointmentController extends Controller
                 ], 400);
             }
             
-            // Giảm số lượng booking trong schedule nếu lịch đã xác nhận
-            if ($appointment->statusId == 2) {
-                $schedule = Schedule::where('doctorId', $appointment->doctorId)
-                    ->where('date', $appointment->dateBooking)
-                    ->where('time', $appointment->timeBooking)
-                    ->first();
-                
-                if ($schedule && $schedule->sumBooking > 0) {
-                    $schedule->decrement('sumBooking');
+            DB::transaction(function () use ($appointment, $validated) {
+                $locked = Patient::where('id', $appointment->id)->lockForUpdate()->firstOrFail();
+
+                // Giảm số lượng booking trong schedule nếu lịch đang chiếm chỗ (1 hoặc 2)
+                if (in_array((int) $locked->statusId, [1, 2], true)) {
+                    $schedule = Schedule::where('doctorId', $locked->doctorId)
+                        ->whereDate('date', $this->formatScheduleDate($locked->dateBooking))
+                        ->where('time', $locked->timeBooking)
+                        ->lockForUpdate()
+                        ->first();
+                    
+                    if ($schedule && $schedule->sumBooking > 0) {
+                        $schedule->decrement('sumBooking');
+                    }
                 }
-            }
-            
-            $appointment->statusId = 4; // Đã hủy
-            $appointment->cancellation_reason = $validated['reason']; 
-            $appointment->save();
+                
+                $locked->statusId = 4; // Đã hủy
+                $locked->cancellation_reason = $validated['reason']; 
+                $locked->save();
+            });
             
             return response()->json([
                 'success' => true,
@@ -197,8 +240,181 @@ class AppointmentController extends Controller
                 'status_class' => 'red'
             ]);
 
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?? 'Lý do hủy không hợp lệ'
+            ], 422);
         } catch (\Exception $e) {
             \Log::error('Error cancelling appointment: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Có lỗi xảy ra khi hủy lịch hẹn'
+            ], 500);
+        }
+    }
+
+    /**
+     * Bác sĩ từ chối yêu cầu hủy lịch của bệnh nhân (AJAX)
+     */
+    public function rejectCancellation($id)
+    {
+        try {
+            $appointment = Patient::findOrFail($id);
+
+            if (!$this->authorizeAppointmentAccess($appointment)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bạn không có quyền thao tác với lịch hẹn này'
+                ], 403);
+            }
+
+            if (in_array((int) $appointment->statusId, [3, 4], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Không thể từ chối yêu cầu cho lịch hẹn đã hoàn thành hoặc đã hủy'
+                ], 400);
+            }
+
+            $appointment->cancellation_reason = null;
+            if ((int) $appointment->statusId === 1) {
+                $appointment->statusId = 2;
+            }
+            $appointment->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Đã từ chối yêu cầu hủy lịch hẹn'
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error rejecting cancellation: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Có lỗi xảy ra khi xử lý yêu cầu'
+            ], 500);
+        }
+    }
+
+    /**
+     * Kiểm tra điều kiện hủy lịch cho bệnh nhân (AJAX)
+     */
+    public function checkCancelEligibility($id)
+    {
+        try {
+            $user = Auth::user();
+            $appointment = Patient::findOrFail($id);
+
+            $isOwner = ((int) $appointment->userId === (int) $user->id)
+                || ($appointment->userId === null && $appointment->email === $user->email);
+
+            if (!$isOwner) {
+                return response()->json([
+                    'canCancel' => false,
+                    'message' => 'Bạn không có quyền thao tác với lịch hẹn này.'
+                ], 403);
+            }
+
+            if (in_array((int) $appointment->statusId, [3, 4], true)) {
+                return response()->json([
+                    'canCancel' => false,
+                    'message' => 'Không thể hủy lịch hẹn đã khám hoặc đã hủy.'
+                ]);
+            }
+
+            $dateStr = $this->formatScheduleDate($appointment->dateBooking);
+            $timeStr = $appointment->timeBooking ? substr((string) $appointment->timeBooking, 0, 8) : '23:59:59';
+            if ($dateStr && Carbon::parse($dateStr . ' ' . $timeStr)->isPast()) {
+                return response()->json([
+                    'canCancel' => false,
+                    'message' => 'Không thể hủy lịch hẹn đã qua thời gian khám.'
+                ]);
+            }
+
+            return response()->json([
+                'canCancel' => true
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error checking cancel eligibility: ' . $e->getMessage());
+            return response()->json([
+                'canCancel' => false,
+                'message' => 'Không tìm thấy lịch hẹn.'
+            ], 404);
+        }
+    }
+
+    /**
+     * Bệnh nhân hủy lịch hẹn (AJAX)
+     */
+    public function cancelForPatient(Request $request, $id)
+    {
+        try {
+            $validated = $request->validate([
+                'reason' => 'required|string|min:3|max:500'
+            ], [
+                'reason.required' => 'Vui lòng nhập lý do hủy lịch',
+                'reason.min' => 'Lý do hủy cần tối thiểu 3 ký tự',
+            ]);
+
+            $user = Auth::user();
+            $appointment = Patient::findOrFail($id);
+
+            $isOwner = ((int) $appointment->userId === (int) $user->id)
+                || ($appointment->userId === null && $appointment->email === $user->email);
+
+            if (!$isOwner) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bạn không có quyền hủy lịch hẹn này.'
+                ], 403);
+            }
+
+            if (in_array((int) $appointment->statusId, [3, 4], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Không thể hủy lịch hẹn đã khám hoặc đã hủy.'
+                ], 400);
+            }
+
+            $dateStr = $this->formatScheduleDate($appointment->dateBooking);
+            $timeStr = $appointment->timeBooking ? substr((string) $appointment->timeBooking, 0, 8) : '23:59:59';
+            if ($dateStr && Carbon::parse($dateStr . ' ' . $timeStr)->isPast()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Không thể hủy lịch hẹn đã qua thời gian khám.'
+                ], 400);
+            }
+
+            DB::transaction(function () use ($appointment, $validated, $dateStr) {
+                $locked = Patient::where('id', $appointment->id)->lockForUpdate()->firstOrFail();
+
+                if (in_array((int) $locked->statusId, [1, 2], true) && $dateStr) {
+                    $schedule = Schedule::where('doctorId', $locked->doctorId)
+                        ->whereDate('date', $dateStr)
+                        ->where('time', $locked->timeBooking)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($schedule && $schedule->sumBooking > 0) {
+                        $schedule->decrement('sumBooking');
+                    }
+                }
+
+                $locked->statusId = 4;
+                $locked->cancellation_reason = $validated['reason'];
+                $locked->save();
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Đã hủy lịch hẹn thành công!'
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?? 'Lý do hủy không hợp lệ'
+            ], 422);
+        } catch (\Exception $e) {
+            \Log::error('Error cancelling patient appointment: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Có lỗi xảy ra khi hủy lịch hẹn'
@@ -217,14 +433,21 @@ class AppointmentController extends Controller
                 'doctor.specialization'
             ])->findOrFail($id);
 
+            if (!$this->authorizeAppointmentAccess($appointment)) {
+                abort(403, 'Bạn không có quyền xem lịch hẹn này.');
+            }
+
             // Thêm thông tin trạng thái
             $appointment->statusInfo = $this->getStatusText($appointment->statusId);
             
             return view('admin.appointments.show', compact('appointment'));
 
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            throw $e;
         } catch (\Exception $e) {
             \Log::error('Error viewing appointment: ' . $e->getMessage());
-            return redirect()->route('admin.manage-bookings')->with('error', 'Không tìm thấy lịch hẹn.');
+            $redirectRoute = Auth::user()?->role?->name === 'DOCTOR' ? 'bacsilog' : 'admin.manage-bookings';
+            return redirect()->route($redirectRoute)->with('error', 'Không tìm thấy lịch hẹn.');
         }
     }
 
@@ -368,91 +591,107 @@ class AppointmentController extends Controller
                 $timeBooking .= ':00';
             }
 
-            // Kiểm tra lịch làm việc của bác sĩ mới (nếu có thay đổi)
-            if ($appointment->doctorId != $request->doctorId || 
-                $appointment->dateBooking != $request->dateBooking || 
-                $appointment->timeBooking != $timeBooking) {
-                
-                $schedule = Schedule::where('doctorId', $request->doctorId)
-                    ->where('date', $request->dateBooking)
-                    ->where('time', $timeBooking)
-                    ->first();
+            $oldDoctorId = (int) $appointment->doctorId;
+            $oldDate = $this->formatScheduleDate($appointment->dateBooking);
+            $oldTime = (string) $appointment->timeBooking;
+            $oldStatus = (int) $appointment->statusId;
 
-                if (!$schedule) {
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'success' => false,
-                            'message' => 'Bác sĩ không có lịch làm việc vào khung giờ này'
-                        ], 400);
+            $newDoctorId = (int) $request->doctorId;
+            $newDate = Carbon::parse($request->dateBooking)->format('Y-m-d');
+            $newStatus = (int) $request->statusId;
+
+            $slotChanged = ($oldDoctorId !== $newDoctorId)
+                || ($oldDate !== $newDate)
+                || (substr($oldTime, 0, 5) !== substr((string) $timeBooking, 0, 5));
+
+            $wasCancelled = ($oldStatus === 4);
+            $willBeCancelled = ($newStatus === 4);
+
+            $errorMessage = null;
+
+            DB::transaction(function () use (
+                $request,
+                $appointment,
+                $timeBooking,
+                $oldDoctorId,
+                $oldDate,
+                $oldTime,
+                $newDoctorId,
+                $newDate,
+                $slotChanged,
+                $wasCancelled,
+                $willBeCancelled,
+                &$errorMessage
+            ) {
+                $locked = Patient::where('id', $appointment->id)->lockForUpdate()->firstOrFail();
+
+                $newSchedule = null;
+                if ($slotChanged || ($wasCancelled && !$willBeCancelled)) {
+                    $newSchedule = Schedule::where('doctorId', $newDoctorId)
+                        ->whereDate('date', $newDate)
+                        ->where('time', $timeBooking)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$newSchedule) {
+                        $errorMessage = 'Bác sĩ không có lịch làm việc vào khung giờ này';
+                        return;
                     }
-                    
-                    return redirect()->back()
-                        ->with('error', 'Bác sĩ không có lịch làm việc vào khung giờ này')
-                        ->withInput();
-                }
 
-                // Kiểm tra số lượng booking đã đạt tối đa chưa
-                if ($schedule->sumBooking >= $schedule->maxBooking) {
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'success' => false,
-                            'message' => 'Khung giờ này đã đủ số lượng bệnh nhân tối đa'
-                        ], 400);
+                    if ($newSchedule->sumBooking >= $newSchedule->maxBooking) {
+                        $errorMessage = 'Khung giờ này đã đủ số lượng bệnh nhân tối đa';
+                        return;
                     }
-                    
-                    return redirect()->back()
-                        ->with('error', 'Khung giờ này đã đủ số lượng bệnh nhân tối đa')
-                        ->withInput();
-                }
-            }
-
-            // Lưu thông tin cũ để cập nhật schedule
-            $oldDoctorId = $appointment->doctorId;
-            $oldDate = $appointment->dateBooking;
-            $oldTime = $appointment->timeBooking;
-
-            // Cập nhật lịch hẹn
-            $appointment->update([
-                'doctorId' => $request->doctorId,
-                'name' => $request->name,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'gender' => $request->gender,
-                'date_of_birth' => $request->date_of_birth,
-                'address' => $request->address,
-                'dateBooking' => $request->dateBooking,
-                'timeBooking' => $timeBooking,
-                'description' => $request->description,
-                'statusId' => $request->statusId,
-                'cancellation_reason' => $request->cancellation_reason,
-                'updated_at' => Carbon::now()
-            ]);
-
-            // Cập nhật schedule nếu có thay đổi bác sĩ/ngày/giờ
-            if ($oldDoctorId != $request->doctorId || $oldDate != $request->dateBooking || $oldTime != $timeBooking) {
-                // Giảm số lượng booking ở schedule cũ
-                $oldSchedule = Schedule::where('doctorId', $oldDoctorId)
-                    ->where('date', $oldDate)
-                    ->where('time', $oldTime)
-                    ->first();
-                
-                if ($oldSchedule && $oldSchedule->sumBooking > 0) {
-                    $oldSchedule->decrement('sumBooking');
                 }
 
-                // Tăng số lượng booking ở schedule mới
-                $newSchedule = Schedule::where('doctorId', $request->doctorId)
-                    ->where('date', $request->dateBooking)
-                    ->where('time', $timeBooking)
-                    ->first();
-                
-                if ($newSchedule) {
+                if (!$wasCancelled && ($willBeCancelled || $slotChanged)) {
+                    $oldSchedule = Schedule::where('doctorId', $oldDoctorId)
+                        ->whereDate('date', $oldDate)
+                        ->where('time', $oldTime)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($oldSchedule && $oldSchedule->sumBooking > 0) {
+                        $oldSchedule->decrement('sumBooking');
+                    }
+                }
+
+                if (!$willBeCancelled && ($wasCancelled || $slotChanged) && $newSchedule) {
                     $newSchedule->increment('sumBooking');
                 }
+
+                $locked->update([
+                    'doctorId' => $newDoctorId,
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                    'gender' => $request->gender,
+                    'date_of_birth' => $request->date_of_birth,
+                    'address' => $request->address,
+                    'dateBooking' => $newDate,
+                    'timeBooking' => $timeBooking,
+                    'description' => $request->description,
+                    'statusId' => $request->statusId,
+                    'cancellation_reason' => $willBeCancelled ? $request->cancellation_reason : null,
+                    'updated_at' => Carbon::now()
+                ]);
+            });
+
+            if ($errorMessage !== null) {
+                if ($request->ajax() || $request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 400);
+                }
+
+                return redirect()->back()
+                    ->with('error', $errorMessage)
+                    ->withInput();
             }
 
             // Nếu là AJAX request
-            if ($request->ajax()) {
+            if ($request->ajax() || $request->expectsJson()) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Cập nhật lịch hẹn thành công!'
@@ -465,15 +704,15 @@ class AppointmentController extends Controller
         } catch (\Exception $e) {
             \Log::error('Error updating appointment: ' . $e->getMessage());
             
-            if ($request->ajax()) {
+            if ($request->ajax() || $request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Có lỗi xảy ra khi cập nhật lịch hẹn: ' . $e->getMessage()
+                    'message' => 'Có lỗi xảy ra khi cập nhật lịch hẹn'
                 ], 500);
             }
             
             return redirect()->back()
-                ->with('error', 'Có lỗi xảy ra khi cập nhật lịch hẹn: ' . $e->getMessage())
+                ->with('error', 'Có lỗi xảy ra khi cập nhật lịch hẹn')
                 ->withInput();
         }
     }
@@ -483,15 +722,32 @@ class AppointmentController extends Controller
      */
     public function store(Request $request)
     {
+        $wantsJson = $request->expectsJson() || $request->ajax();
+
         try {
+            $user = Auth::user();
+            $isDoctor = $user?->role?->name === 'DOCTOR';
+            $payload = $request->all();
+
+            if ($isDoctor) {
+                $doctor = DoctorUser::where('doctorId', $user->id)->first();
+                if (!$doctor) {
+                    return $wantsJson
+                        ? response()->json(['success' => false, 'message' => 'Không tìm thấy hồ sơ bác sĩ'], 403)
+                        : abort(403, 'Không tìm thấy hồ sơ bác sĩ');
+                }
+                $payload['doctorId'] = $doctor->id;
+                $payload['statusId'] = $payload['statusId'] ?? 2;
+            }
+
             // Validate dữ liệu đầu vào
-            $validator = Validator::make($request->all(), [
+            $validator = Validator::make($payload, [
                 'name' => 'required|string|max:255',
                 'email' => 'required|email|max:255',
                 'phone' => 'required|string|max:20',
                 'gender' => 'required|in:Nam,Nữ,Khác',
                 'dateBooking' => 'required|date|after_or_equal:today',
-                'timeBooking' => 'required', // Bỏ date_format:H:i
+                'timeBooking' => 'required',
                 'description' => 'nullable|string|max:500',
                 'address' => 'nullable|string|max:255',
                 'date_of_birth' => 'nullable|date|before:today',
@@ -511,81 +767,123 @@ class AppointmentController extends Controller
             ]);
 
             if ($validator->fails()) {
+                if ($wantsJson) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $validator->errors()->first(),
+                        'errors' => $validator->errors()
+                    ], 422);
+                }
+
                 return redirect()->back()
                     ->withErrors($validator)
                     ->withInput();
             }
 
             // Format thời gian nếu cần
-            $timeBooking = $request->timeBooking;
-            // Nếu time có độ dài 5 ký tự (HH:MM), thêm :00
+            $timeBooking = $payload['timeBooking'];
             if (strlen($timeBooking) == 5) {
                 $timeBooking .= ':00';
             }
 
-            // Kiểm tra lịch làm việc của bác sĩ
-            $schedule = Schedule::where('doctorId', $request->doctorId)
-                ->where('date', $request->dateBooking)
-                ->where('time', $timeBooking)
-                ->first();
+            $dateBooking = Carbon::parse($payload['dateBooking'])->format('Y-m-d');
+            $errorMessage = null;
+            $appointment = null;
 
-            if (!$schedule) {
+            DB::transaction(function () use ($payload, $dateBooking, $timeBooking, &$errorMessage, &$appointment) {
+                // Kiểm tra lịch làm việc của bác sĩ
+                $schedule = Schedule::where('doctorId', $payload['doctorId'])
+                    ->whereDate('date', $dateBooking)
+                    ->where('time', $timeBooking)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$schedule) {
+                    $errorMessage = 'Bác sĩ không có lịch làm việc vào khung giờ này';
+                    return;
+                }
+
+                // Kiểm tra số lượng booking đã đạt tối đa chưa
+                if ($schedule->sumBooking >= $schedule->maxBooking) {
+                    $errorMessage = 'Khung giờ này đã đủ số lượng bệnh nhân tối đa';
+                    return;
+                }
+
+                // Kiểm tra trùng email hoặc số điện thoại ở khung giờ còn hiệu lực
+                $existingAppointment = Patient::where('doctorId', $payload['doctorId'])
+                    ->whereDate('dateBooking', $dateBooking)
+                    ->where('timeBooking', $timeBooking)
+                    ->where('statusId', '!=', 4)
+                    ->where(function ($query) use ($payload) {
+                        $query->where('email', $payload['email'])
+                            ->orWhere('phone', $payload['phone']);
+                    })
+                    ->first();
+
+                if ($existingAppointment) {
+                    $errorMessage = 'Email hoặc số điện thoại đã được đăng ký cho khung giờ này';
+                    return;
+                }
+
+                $patientUserId = User::where('email', $payload['email'])
+                    ->where('roleId', 3)
+                    ->value('id');
+
+                // Tạo lịch hẹn mới
+                $appointment = Patient::create([
+                    'userId' => $patientUserId,
+                    'doctorId' => $payload['doctorId'],
+                    'name' => $payload['name'],
+                    'email' => $payload['email'],
+                    'phone' => $payload['phone'],
+                    'gender' => $payload['gender'],
+                    'date_of_birth' => $payload['date_of_birth'] ?? null,
+                    'address' => $payload['address'] ?? null,
+                    'dateBooking' => $dateBooking,
+                    'timeBooking' => $timeBooking,
+                    'description' => $payload['description'] ?? null,
+                    'statusId' => $payload['statusId'],
+                ]);
+
+                if ((int) $payload['statusId'] !== 4) {
+                    $schedule->increment('sumBooking');
+                }
+            });
+
+            if ($errorMessage !== null) {
+                if ($wantsJson) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 400);
+                }
+
                 return redirect()->back()
-                    ->with('error', 'Bác sĩ không có lịch làm việc vào khung giờ này')
+                    ->with('error', $errorMessage)
                     ->withInput();
             }
 
-            // Kiểm tra số lượng booking đã đạt tối đa chưa
-            if ($schedule->sumBooking >= $schedule->maxBooking) {
-                return redirect()->back()
-                    ->with('error', 'Khung giờ này đã đủ số lượng bệnh nhân tối đa')
-                    ->withInput();
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Tạo lịch hẹn thành công!',
+                    'data' => $appointment
+                ], 201);
             }
-
-            // Kiểm tra xem đã có lịch hẹn trùng email hoặc số điện thoại chưa
-            $existingAppointment = Patient::where('doctorId', $request->doctorId)
-                ->where('dateBooking', $request->dateBooking)
-                ->where('timeBooking', $timeBooking)
-                ->where(function($query) use ($request) {
-                    $query->where('email', $request->email)
-                        ->orWhere('phone', $request->phone);
-                })
-                ->first();
-
-            if ($existingAppointment) {
-                return redirect()->back()
-                    ->with('error', 'Email hoặc số điện thoại đã được đăng ký cho khung giờ này')
-                    ->withInput();
-            }
-
-            // Tạo lịch hẹn mới
-            $appointment = Patient::create([
-                'doctorId' => $request->doctorId,
-                'name' => $request->name,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'gender' => $request->gender,
-                'date_of_birth' => $request->date_of_birth,
-                'address' => $request->address,
-                'dateBooking' => $request->dateBooking,
-                'timeBooking' => $timeBooking,
-                'description' => $request->description,
-                'statusId' => $request->statusId,
-                'created_by' => Auth::id(),
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ]);
-
-            // Cập nhật số lượng booking trong schedule
-            $schedule->increment('sumBooking');
 
             return redirect()->route('admin.manage-bookings')
                 ->with('success', 'Tạo lịch hẹn thành công!');
 
         } catch (\Exception $e) {
             \Log::error('Error creating appointment: ' . $e->getMessage());
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Có lỗi xảy ra khi tạo lịch hẹn'
+                ], 500);
+            }
             return redirect()->back()
-                ->with('error', 'Có lỗi xảy ra khi tạo lịch hẹn: ' . $e->getMessage())
+                ->with('error', 'Có lỗi xảy ra khi tạo lịch hẹn')
                 ->withInput();
         }
     }
@@ -620,17 +918,17 @@ class AppointmentController extends Controller
             
             $appointment->save();
 
-            // Cập nhật schedule nếu thay đổi từ/xác nhận sang hủy
-            if (($oldStatus == 2 && $request->status == 4) || 
-                ($oldStatus == 1 && $request->status == 4)) {
-                // Giảm số lượng booking trong schedule
-                $schedule = Schedule::where('doctorId', $appointment->doctorId)
-                    ->where('date', $appointment->dateBooking)
-                    ->where('time', $appointment->timeBooking)
-                    ->first();
-                
-                if ($schedule && $schedule->sumBooking > 0) {
+            // Cập nhật schedule nếu thay đổi sang/từ hủy
+            $schedule = Schedule::where('doctorId', $appointment->doctorId)
+                ->whereDate('date', $this->formatScheduleDate($appointment->dateBooking))
+                ->where('time', $appointment->timeBooking)
+                ->first();
+
+            if ($schedule) {
+                if (in_array((int) $oldStatus, [1, 2], true) && (int) $request->status === 4 && $schedule->sumBooking > 0) {
                     $schedule->decrement('sumBooking');
+                } elseif ((int) $oldStatus === 4 && in_array((int) $request->status, [1, 2, 3], true)) {
+                    $schedule->increment('sumBooking');
                 }
             }
 
@@ -658,10 +956,10 @@ class AppointmentController extends Controller
         try {
             $appointment = Patient::findOrFail($id);
             
-            // Giảm số lượng booking trong schedule nếu lịch đã xác nhận
-            if ($appointment->statusId == 2) {
+            // Giảm số lượng booking trong schedule nếu lịch đang chiếm chỗ
+            if (in_array((int) $appointment->statusId, [1, 2], true)) {
                 $schedule = Schedule::where('doctorId', $appointment->doctorId)
-                    ->where('date', $appointment->dateBooking)
+                    ->whereDate('date', $this->formatScheduleDate($appointment->dateBooking))
                     ->where('time', $appointment->timeBooking)
                     ->first();
                 
@@ -699,7 +997,7 @@ class AppointmentController extends Controller
 
             $availableTimes = Schedule::where('doctorId', $request->doctorId)
                 ->where('date', $request->date)
-                ->where('maxBooking', '>', \DB::raw('sumBooking'))
+                ->where('maxBooking', '>', DB::raw('sumBooking'))
                 ->get(['time', 'maxBooking', 'sumBooking']);
 
             return response()->json([
@@ -714,14 +1012,5 @@ class AppointmentController extends Controller
                 'message' => 'Có lỗi xảy ra'
             ], 500);
         }
-    }
-
-    // Thêm constructor để chia sẻ phương thức getStatusText
-    public function __construct()
-    {
-        // Chia sẻ phương thức getStatusText với view
-        $this->getStatusText = function($statusId) {
-            return $this->getStatusText($statusId);
-        };
     }
 }

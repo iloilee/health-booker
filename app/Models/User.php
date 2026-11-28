@@ -55,4 +55,29 @@ class User extends Authenticatable
     {
         return $this->hasOne(ExtraInfo::class, 'userId');
     }
+
+    public function getAvatarUrlAttribute(): string
+    {
+        $avatar = trim((string) $this->avatar);
+
+        if ($avatar === '' || str_contains($avatar, 'via.placeholder.com')) {
+            return asset('images/default-avatar.jpg');
+        }
+
+        if (str_starts_with($avatar, 'http://') || str_starts_with($avatar, 'https://')) {
+            return $avatar;
+        }
+
+        $clean = ltrim($avatar, '/');
+
+        if (str_starts_with($clean, 'images/') || str_starts_with($clean, 'storage/')) {
+            return file_exists(public_path($clean))
+                ? asset($clean)
+                : asset('images/default-avatar.jpg');
+        }
+
+        return file_exists(public_path('storage/' . $clean))
+            ? asset('storage/' . $clean)
+            : asset('images/default-avatar.jpg');
+    }
 }

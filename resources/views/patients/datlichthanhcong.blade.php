@@ -22,17 +22,29 @@
               Đặt lịch khám thành công!
             </h1>
             <p class="text-slate-600 dark:text-slate-400 mb-8 max-w-md">
-              Cảm ơn bạn đã tin tưởng HealthBooker. Thông tin chi tiết về cuộc
-              hẹn đã được gửi đến email của bạn.
+              Cảm ơn bạn đã tin tưởng HealthBooker. Thông tin chi tiết cuộc hẹn của bạn được hiển thị bên dưới.
             </p>
+            @if(isset($appointment) && $appointment)
+            @php
+                $bookingDate = $appointment->dateBooking ? \Carbon\Carbon::parse($appointment->dateBooking) : null;
+                $bookingTime = $appointment->timeBooking ? substr((string) $appointment->timeBooking, 0, 5) : '08:00';
+                $doctorName = $appointment->doctor->user->name ?? 'Bác sĩ';
+                $specializationName = $appointment->doctor->specialization->name ?? 'Chưa cập nhật';
+                $clinicName = $appointment->doctor->clinic->name ?? 'Phòng khám HealthBooker';
+                $clinicAddress = $appointment->doctor->clinic->address ?? '';
+                $fullLocation = trim($clinicName . ($clinicAddress ? ' - ' . $clinicAddress : ''));
+            @endphp
             <div
               class="w-full max-w-md bg-slate-50 dark:bg-slate-800/50 p-6 rounded-lg border border-slate-200 dark:border-slate-800 text-left space-y-4 mb-8"
             >
-              <h2
-                class="text-lg font-bold text-slate-900 dark:text-slate-50 text-center mb-4"
-              >
-                Tóm tắt lịch hẹn
-              </h2>
+              <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3 mb-2">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-slate-50">
+                  Tóm tắt lịch hẹn
+                </h2>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">
+                  #{{ $appointment->id }}
+                </span>
+              </div>
               <div class="flex items-start gap-4">
                 <span
                   class="material-symbols-outlined text-primary !text-xl mt-0.5"
@@ -43,7 +55,7 @@
                     Bác sĩ
                   </p>
                   <p class="font-semibold text-slate-800 dark:text-slate-200">
-                    ThS.BS Trần Minh Khôi
+                    BS. {{ $doctorName }}
                   </p>
                 </div>
               </div>
@@ -57,7 +69,7 @@
                     Chuyên khoa
                   </p>
                   <p class="font-semibold text-slate-800 dark:text-slate-200">
-                    Da liễu
+                    {{ $specializationName }}
                   </p>
                 </div>
               </div>
@@ -71,7 +83,7 @@
                     Thời gian
                   </p>
                   <p class="font-semibold text-slate-800 dark:text-slate-200">
-                    09:00 - Chủ Nhật, 03/12/2023
+                    {{ $bookingTime }}@if($bookingDate) - {{ ucfirst($bookingDate->locale('vi')->isoFormat('dddd')) }}, {{ $bookingDate->format('d/m/Y') }}@endif
                   </p>
                 </div>
               </div>
@@ -85,13 +97,15 @@
                     Địa điểm
                   </p>
                   <p class="font-semibold text-slate-800 dark:text-slate-200">
-                    Phòng khám Da liễu, Quận 1, TP.HCM
+                    {{ $fullLocation }}
                   </p>
                 </div>
               </div>
             </div>
             <div class="flex flex-wrap justify-center gap-3 sm:gap-4 w-full">
               <button
+                type="button"
+                id="addToCalendarBtn"
                 class="flex-1 sm:flex-none flex min-w-[160px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90"
               >
                 <span class="material-symbols-outlined !text-xl mr-2"
@@ -99,21 +113,83 @@
                 >
                 <span class="truncate">Thêm vào lịch</span>
               </button>
-              <button
+              <a
+                href="{{ route('home') }}"
                 class="flex-1 sm:flex-none flex min-w-[160px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-50 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-slate-200 dark:hover:bg-slate-700"
               >
                 <span class="material-symbols-outlined !text-xl mr-2"
                   >home</span
                 >
                 <span class="truncate">Về trang chủ</span>
-              </button>
+              </a>
             </div>
+            @else
+            <div class="w-full max-w-md bg-slate-50 dark:bg-slate-800/50 p-6 rounded-lg border border-slate-200 dark:border-slate-800 mb-8">
+              <p class="text-slate-600 dark:text-slate-300 text-sm">Bạn chưa có lịch hẹn mới nào. Hãy đặt lịch để được bác sĩ tư vấn.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 sm:gap-4 w-full">
+              <a
+                href="{{ route('booking.index') }}"
+                class="flex-1 sm:flex-none flex min-w-[160px] max-w-[480px] items-center justify-center rounded-lg h-11 px-4 bg-primary text-white text-sm font-bold hover:bg-primary/90"
+              >
+                <span class="material-symbols-outlined !text-xl mr-2">calendar_add_on</span>
+                <span class="truncate">Đặt lịch khám ngay</span>
+              </a>
+              <a
+                href="{{ route('home') }}"
+                class="flex-1 sm:flex-none flex min-w-[160px] max-w-[480px] items-center justify-center rounded-lg h-11 px-4 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-50 text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700"
+              >
+                <span class="material-symbols-outlined !text-xl mr-2">home</span>
+                <span class="truncate">Về trang chủ</span>
+              </a>
+            </div>
+            @endif
             <a
               class="mt-6 text-primary text-sm font-semibold hover:underline"
-              href="#"
+              href="{{ route('benhnhanlog') }}"
               >Quản lý tất cả lịch hẹn</a
             >
           </div>
         </main>
       </div>
 @endsection
+
+@push('scripts')
+@if(isset($appointment) && $appointment)
+<script>
+document.getElementById('addToCalendarBtn')?.addEventListener('click', function () {
+    const dateStr = @json($appointment->dateBooking ? \Carbon\Carbon::parse($appointment->dateBooking)->format('Ymd') : now()->format('Ymd'));
+    const timeStr = @json(str_replace(':', '', substr((string) ($appointment->timeBooking ?? '08:00:00'), 0, 5)) . '00');
+    const doctorName = @json($appointment->doctor->user->name ?? 'Bác sĩ');
+    const specName = @json($appointment->doctor->specialization->name ?? '');
+    const location = @json(trim(($appointment->doctor->clinic->name ?? 'HealthBooker') . (($appointment->doctor->clinic->address ?? '') ? ' - ' . $appointment->doctor->clinic->address : '')));
+    const endHour = String(Math.min(23, parseInt(timeStr.slice(0, 2), 10) + 1)).padStart(2, '0') + timeStr.slice(2);
+
+    const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//HealthBooker//Booking//VI',
+        'BEGIN:VEVENT',
+        `UID:healthbooker-${@json($appointment->id)}@healthbooker.anubis.id.vn`,
+        `DTSTART:${dateStr}T${timeStr}`,
+        `DTEND:${dateStr}T${endHour}`,
+        `SUMMARY:Kham benh voi BS. ${doctorName}${specName ? ' (' + specName + ')' : ''}`,
+        `LOCATION:${location}`,
+        `DESCRIPTION:Ma lich hen #${@json($appointment->id)}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `lich-kham-${@json($appointment->id)}.ics`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+});
+</script>
+@endif
+@endpush
