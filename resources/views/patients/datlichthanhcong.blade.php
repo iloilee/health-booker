@@ -156,13 +156,20 @@
 
 @push('scripts')
 @if(isset($appointment) && $appointment)
+@php
+    $calendarPayload = [
+        'id' => $appointment->id,
+        'dateStr' => $appointment->dateBooking ? \Carbon\Carbon::parse($appointment->dateBooking)->format('Ymd') : now()->format('Ymd'),
+        'timeStr' => str_replace(':', '', substr((string) ($appointment->timeBooking ?? '08:00:00'), 0, 5)) . '00',
+        'doctorName' => $appointment->doctor->user->name ?? 'Bác sĩ',
+        'specName' => $appointment->doctor->specialization->name ?? '',
+        'location' => trim(($appointment->doctor->clinic->name ?? 'HealthBooker') . (($appointment->doctor->clinic->address ?? '') ? ' - ' . $appointment->doctor->clinic->address : '')),
+    ];
+@endphp
 <script>
+const calendarPayload = @json($calendarPayload);
 document.getElementById('addToCalendarBtn')?.addEventListener('click', function () {
-    const dateStr = @json($appointment->dateBooking ? \Carbon\Carbon::parse($appointment->dateBooking)->format('Ymd') : now()->format('Ymd'));
-    const timeStr = @json(str_replace(':', '', substr((string) ($appointment->timeBooking ?? '08:00:00'), 0, 5)) . '00');
-    const doctorName = @json($appointment->doctor->user->name ?? 'Bác sĩ');
-    const specName = @json($appointment->doctor->specialization->name ?? '');
-    const location = @json(trim(($appointment->doctor->clinic->name ?? 'HealthBooker') . (($appointment->doctor->clinic->address ?? '') ? ' - ' . $appointment->doctor->clinic->address : '')));
+    const { id, dateStr, timeStr, doctorName, specName, location } = calendarPayload;
     const endHour = String(Math.min(23, parseInt(timeStr.slice(0, 2), 10) + 1)).padStart(2, '0') + timeStr.slice(2);
 
     const ics = [
@@ -170,12 +177,12 @@ document.getElementById('addToCalendarBtn')?.addEventListener('click', function 
         'VERSION:2.0',
         'PRODID:-//HealthBooker//Booking//VI',
         'BEGIN:VEVENT',
-        `UID:healthbooker-${@json($appointment->id)}@healthbooker.anubis.id.vn`,
+        `UID:healthbooker-${id}@healthbooker.anubis.id.vn`,
         `DTSTART:${dateStr}T${timeStr}`,
         `DTEND:${dateStr}T${endHour}`,
         `SUMMARY:Kham benh voi BS. ${doctorName}${specName ? ' (' + specName + ')' : ''}`,
         `LOCATION:${location}`,
-        `DESCRIPTION:Ma lich hen #${@json($appointment->id)}`,
+        `DESCRIPTION:Ma lich hen #${id}`,
         'END:VEVENT',
         'END:VCALENDAR'
     ].join('\r\n');
@@ -184,7 +191,7 @@ document.getElementById('addToCalendarBtn')?.addEventListener('click', function 
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `lich-kham-${@json($appointment->id)}.ics`;
+    link.download = `lich-kham-${id}.ics`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
