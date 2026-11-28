@@ -2,8 +2,10 @@
 <html class="light" lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <title>HealthBooker - Quên Mật Khẩu</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
@@ -59,9 +61,8 @@
               class="flex flex-col items-center justify-center gap-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-8"
             >
               <div class="flex flex-col items-center gap-4 text-center">
-                <div class="flex items-center gap-3">
-                  <div class="size-8 text-primary">
-                    <a href="{{ route('home') }}">
+                <a href="{{ route('home') }}" class="flex items-center gap-3">
+                  <div class="size-8 text-primary shrink-0">
                     <svg
                       fill="none"
                       viewBox="0 0 48 48"
@@ -82,13 +83,10 @@
                       </defs>
                     </svg>
                   </div>
-                    <h1
-                      class="text-slate-900 dark:text-slate-50 text-2xl font-bold"
-                    >
-                      HealthBooker
-                    </h1>
-                  </a>
-                </div>
+                  <h1 class="text-slate-900 dark:text-slate-50 text-2xl font-bold">
+                    HealthBooker
+                  </h1>
+                </a>
                 <div class="flex flex-col gap-2">
                   <h2
                     class="text-slate-800 dark:text-slate-200 text-lg font-semibold tracking-[-0.015em]"

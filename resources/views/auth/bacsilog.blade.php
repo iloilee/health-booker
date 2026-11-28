@@ -3,8 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <title>Bảng Điều Khiển Bác Sĩ - HealthBooker</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
@@ -51,13 +53,14 @@
     >
       <div class="layout-container flex h-full grow flex-col">
         <header
-          class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-3 bg-white dark:bg-background-dark sticky top-0 z-50"
+          class="border-b border-solid border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark sticky top-0 z-50"
         >
+          <div class="mx-auto max-w-7xl flex items-center justify-between whitespace-nowrap px-4 sm:px-6 lg:px-8 py-3">
           <div
             class="flex items-center gap-4 text-slate-900 dark:text-slate-50"
           >
-            <div class="size-6 text-primary">
-              <a href="{{ route('home') }}">
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+              <div class="size-7 text-primary shrink-0">
                 <svg
                   fill="none"
                   viewBox="0 0 48 48"
@@ -81,8 +84,8 @@
               <h2 class="text-lg font-bold leading-tight tracking-[-0.015em]">
                 HealthBooker
               </h2>
-              </a>
-            <div class="hidden md:flex ml-8">
+            </a>
+            <div class="hidden md:flex ml-6">
               <div class="flex items-center gap-6">
                 <a
                   class="text-primary text-sm font-bold leading-normal"
@@ -99,13 +102,15 @@
           </div>
           <div class="hidden md:flex flex-1 justify-end items-center gap-4">
             <button
+              type="button"
+              aria-label="Thông báo"
               class="flex items-center justify-center size-10 rounded-full text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <span class="material-symbols-outlined">notifications</span>
             </button>
             <div class="relative">
               <div id="doctorMenuBtn" class="flex items-center gap-3 cursor-pointer">
-                  <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" class="w-12 h-12 rounded-full">
+                  <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" class="w-10 h-10 rounded-full object-cover">
                   <div class="text-sm">
                       <p class="font-bold text-slate-900 dark:text-slate-50">{{ $doctor->user->name }}</p>
                       <p class="text-slate-500 dark:text-slate-400">{{ $doctor->specialization->name }}</p>
@@ -117,7 +122,7 @@
               </div>
               <div
                   id="doctorDropdown"
-                  class="absolute right-0 mt-2 w-40 bg-white dark:bg-slate-800 shadow-lg rounded-lg border border-slate-200 dark:border-slate-700 hidden"
+                  class="absolute right-0 mt-2 w-44 bg-white dark:bg-slate-800 shadow-lg rounded-lg border border-slate-200 dark:border-slate-700 z-50 hidden"
               >
                   <a
                       href="{{ route('doctor_profile') }}"
@@ -145,10 +150,31 @@
           </div>
           </div>
           <button
-            class="md:hidden flex items-center justify-center size-10 rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800"
+            type="button"
+            id="doctorMobileMenuBtn"
+            aria-label="Mở menu"
+            class="md:hidden flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            <span class="material-symbols-outlined">menu</span>
+            <span class="material-symbols-outlined" id="doctorMobileMenuIcon">menu</span>
           </button>
+          </div>
+          <div id="doctorMobileMenu" class="md:hidden hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark px-4 py-3 space-y-1 shadow-lg">
+            <div class="flex items-center gap-3 px-2 py-2 border-b border-slate-100 dark:border-slate-800 mb-2">
+              <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" alt="Avatar" class="w-10 h-10 rounded-full object-cover">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-slate-50 truncate">{{ $doctor->user->name }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ $doctor->specialization->name }}</p>
+              </div>
+            </div>
+            <a href="{{ route('home') }}" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Trang chủ</a>
+            <a href="{{ route('bacsilog') }}" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-bold bg-primary/10 text-primary">Tổng quan</a>
+            <a href="{{ route('doctor_profile') }}" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Hồ sơ Bác sĩ</a>
+            <a href="{{ route('password.change') }}" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Đổi mật khẩu</a>
+            <form action="{{ route('logout') }}" method="POST">
+              @csrf
+              <button type="submit" class="w-full flex items-center min-h-[44px] px-3 rounded-lg text-left text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30">Đăng xuất</button>
+            </form>
+          </div>
         </header>
         <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div
@@ -166,10 +192,10 @@
                 Đây là bảng điều khiển của bạn hôm nay.
               </p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
               <button
                 id="manageScheduleBtn"
-                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-50 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-slate-200 dark:hover:bg-slate-700 gap-2"
+                class="flex-1 sm:flex-initial flex min-w-[140px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-50 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-slate-200 dark:hover:bg-slate-700 gap-2"
               >
                 <span class="material-symbols-outlined !text-xl"
                   >manage_history</span
@@ -178,7 +204,7 @@
               </button>
               <button
                 id="createAppointmentBtn"
-                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 gap-2"
+                class="flex-1 sm:flex-initial flex min-w-[150px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 gap-2"
               >
                 <span class="material-symbols-outlined !text-xl">add</span>
                 <span class="truncate">Tạo lịch hẹn mới</span>
@@ -1846,15 +1872,35 @@
             const btn = document.getElementById("doctorMenuBtn");
             const dropdown = document.getElementById("doctorDropdown");
 
-            btn.addEventListener("click", function () {
-                dropdown.classList.toggle("hidden");
-            });
+            if (btn && dropdown) {
+                btn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    dropdown.classList.toggle("hidden");
+                });
 
-            document.addEventListener("click", function (event) {
-                if (!btn.contains(event.target) && !dropdown.contains(event.target)) {
-                    dropdown.classList.add("hidden");
-                }
-            });
+                document.addEventListener("click", function (event) {
+                    if (!btn.contains(event.target) && !dropdown.contains(event.target)) {
+                        dropdown.classList.add("hidden");
+                    }
+                });
+            }
+
+            const mobileBtn = document.getElementById("doctorMobileMenuBtn");
+            const mobileMenu = document.getElementById("doctorMobileMenu");
+            const mobileIcon = document.getElementById("doctorMobileMenuIcon");
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    const isHidden = mobileMenu.classList.toggle("hidden");
+                    if (mobileIcon) mobileIcon.textContent = isHidden ? "menu" : "close";
+                });
+                document.addEventListener("click", function (event) {
+                    if (!mobileMenu.classList.contains("hidden") && !mobileBtn.contains(event.target) && !mobileMenu.contains(event.target)) {
+                        mobileMenu.classList.add("hidden");
+                        if (mobileIcon) mobileIcon.textContent = "menu";
+                    }
+                });
+            }
         });
       </script>
   </body>

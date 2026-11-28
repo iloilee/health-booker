@@ -2,8 +2,10 @@
 <html class="light" lang="vi">
     <head>
         <meta charset="utf-8" />
-        <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+        <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
         <title>Trang Đặt Lại Mật Khẩu HealthBooker</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
+        <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
         <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
         <link href="https://fonts.googleapis.com" rel="preconnect" />
         <link

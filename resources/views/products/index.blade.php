@@ -5,11 +5,11 @@
     >
       <div class="layout-container flex h-full grow flex-col">
         <div
-          class="px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40 flex flex-1 justify-center py-5"
+          class="px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24 flex flex-1 justify-center py-4 sm:py-6"
         >
-          <div class="layout-content-container flex flex-col max-w-7xl flex-1">
+          <div class="layout-content-container flex flex-col max-w-7xl w-full flex-1">
             <div
-              class="relative w-full h-[500px] rounded-xl overflow-hidden mt-10"
+              class="relative w-full min-h-[420px] sm:min-h-[460px] md:h-[500px] rounded-xl overflow-hidden mt-2 sm:mt-6"
             >
               <div
                 id="sliderTrack"
@@ -41,37 +41,38 @@
                   "
                 ></div>
               </div>
-              <div class="absolute inset-0 bg-black/40"></div>
+              <div class="absolute inset-0 bg-black/45"></div>
               <div
-                class="absolute inset-0 flex flex-col items-center justify-center p-4"
+                class="relative z-10 min-h-[420px] sm:min-h-[460px] md:h-full flex flex-col items-center justify-center p-5 sm:p-8 pb-12"
               >
                 <div class="w-full max-w-4xl text-center">
                   <h1
-                    class="text-white text-4xl md:text-5xl font-black leading-tight tracking-[-0.033em]"
+                    class="text-white text-2xl sm:text-4xl md:text-5xl font-black leading-tight tracking-[-0.033em]"
                   >
                     Đặt Lịch Khám Bệnh Dễ Dàng, Nhanh Chóng
                   </h1>
-                  <p class="text-slate-200 mt-4 text-lg">
+                  <p class="text-slate-200 mt-3 sm:mt-4 text-sm sm:text-base md:text-lg">
                     Tìm kiếm bác sĩ, chuyên khoa, hoặc triệu chứng
                   </p>
-                <div class="mt-8 mx-auto flex w-full max-w-2xl items-center gap-2">
+                <div class="mt-6 sm:mt-8 mx-auto flex w-full max-w-2xl items-center">
                     <div class="relative w-full">
-                        <form id="searchForm" class="w-full flex items-center gap-2">
+                        <form id="searchForm" class="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-2">
                             <div class="relative w-full flex-1">
                                 <button 
                                   type="submit"
+                                  aria-label="Tìm kiếm"
                                   class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10"><span >search</span></button>
                                 <input
                                     id="searchInput"
                                     name="keyword"
-                                    class="w-full h-14 pl-12 pr-4 rounded-full border border-slate-300 focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-base"
+                                    class="w-full h-12 sm:h-14 pl-12 pr-4 rounded-full border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-base"
                                     placeholder="Tìm kiếm bác sĩ, chuyên khoa..."
                                     type="text"
                                     autocomplete="off"
                                 />
                                 
                                 <!-- Dropdown kết quả tìm kiếm -->
-                                <div id="searchDropdown" class="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[500px] overflow-y-auto z-50 hidden">
+                                <div id="searchDropdown" class="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[380px] sm:max-h-[460px] overflow-y-auto z-50 hidden text-left">
                                     <!-- Loading state -->
                                     <div id="searchLoading" class="hidden p-6 text-center">
                                         <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -93,7 +94,7 @@
                             <button
                                 type="button"
                                 onclick="window.location.href='{{ route('booking.index') }}';"
-                                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-14 px-6 bg-primary text-slate-50 text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
+                                class="flex w-full sm:w-auto shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 sm:h-14 px-6 bg-primary text-slate-50 text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
                             >
                                 <span class="truncate">Đặt lịch khám ngay</span>
                             </button>
@@ -104,30 +105,30 @@
                 </div>
               </div>
               <div
-                class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2"
+                class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2"
               >
-                <button class="dot w-2.5 h-2.5 rounded-full bg-white"></button>
-                <button class="dot w-2.5 h-2.5 rounded-full bg-white/50"></button>
-                <button class="dot w-2.5 h-2.5 rounded-full bg-white/50"></button>
-                <button class="dot w-2.5 h-2.5 rounded-full bg-white/50"></button>
+                <button type="button" aria-label="Slide 1" class="dot w-3 h-3 rounded-full bg-white"></button>
+                <button type="button" aria-label="Slide 2" class="dot w-3 h-3 rounded-full bg-white/50"></button>
+                <button type="button" aria-label="Slide 3" class="dot w-3 h-3 rounded-full bg-white/50"></button>
+                <button type="button" aria-label="Slide 4" class="dot w-3 h-3 rounded-full bg-white/50"></button>
               </div>
             </div>
-            <div class="flex flex-col gap-10 px-4 py-10 @container mt-10">
-              <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-8 sm:gap-10 px-2 sm:px-4 py-8 sm:py-10 @container mt-4 sm:mt-8">
+              <div class="flex flex-col gap-3 sm:gap-4">
                 <h2
-                  class="text-slate-900 dark:text-slate-50 tracking-light text-[32px] font-bold leading-tight @[480px]:text-4xl @[480px]:font-black @[480px]:leading-tight @[480px]:tracking-[-0.033em] max-w-[720px]"
+                  class="text-slate-900 dark:text-slate-50 tracking-light text-2xl sm:text-3xl md:text-4xl font-bold sm:font-black leading-tight tracking-[-0.02em] max-w-[720px]"
                 >
                   Tại Sao Nên Chọn Chúng Tôi?
                 </h2>
                 <p
-                  class="text-slate-600 dark:text-slate-400 text-base font-normal leading-normal max-w-[720px]"
+                  class="text-slate-600 dark:text-slate-400 text-sm sm:text-base font-normal leading-normal max-w-[720px]"
                 >
                   Chúng tôi mang đến giải pháp đặt lịch khám bệnh tiện lợi, giúp
                   bạn tiết kiệm thời gian và chủ động chăm sóc sức khỏe.
                 </p>
               </div>
               <div
-                class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 p-0"
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-0"
               >
                 <div
                   class="flex flex-1 gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 flex-col"
@@ -255,14 +256,14 @@
 
                     @forelse($specializations as $specialization)
                     <!-- Card Chuyên Khoa: {{ $specialization->name }} -->
-                    <a href="{{ route('specializations.show', $specialization->id) }}" class="flex-none w-[calc(50%-0.75rem)] sm:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] snap-start">
-                        <div class="flex flex-col items-center justify-center gap-6 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-10 text-center hover:shadow-xl transition-all hover:border-primary/50 group cursor-pointer min-h-[340px]">
-                            <div class="flex h-24 w-24 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:scale-110 transition-transform group-hover:bg-primary group-hover:text-white">
-                                <span class="material-symbols-outlined !text-6xl">
+                    <a href="{{ route('specializations.show', $specialization->id) }}" class="flex-none w-[72%] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] snap-start">
+                        <div class="flex flex-col items-center justify-center gap-4 sm:gap-6 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 sm:p-8 lg:p-10 text-center hover:shadow-xl transition-all hover:border-primary/50 group cursor-pointer min-h-[210px] sm:min-h-[270px] lg:min-h-[320px]">
+                            <div class="flex h-16 w-16 sm:h-20 sm:w-20 lg:h-24 lg:w-24 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:scale-110 transition-transform group-hover:bg-primary group-hover:text-white">
+                                <span class="material-symbols-outlined !text-4xl sm:!text-5xl lg:!text-6xl">
                                     {{ $iconMap[$specialization->name] ?? $defaultIcon }}
                                 </span>
                             </div>
-                            <p class="text-slate-900 dark:text-slate-50 text-xl font-bold group-hover:text-primary transition-colors">
+                            <p class="text-slate-900 dark:text-slate-50 text-base sm:text-lg lg:text-xl font-bold group-hover:text-primary transition-colors">
                                 {{ $specialization->name }}
                             </p>
                         </div>
@@ -914,13 +915,10 @@
       overflow: visible !important;
   }
 
-  /* Đảm bảo dropdown không bị cắt */
+  /* Đảm bảo dropdown không bị cắt và vừa mọi màn hình */
   #searchDropdown {
       position: fixed !important;
-      left: auto !important;
-      right: auto !important;
-      width: auto !important;
-      min-width: 25%;
+      max-width: calc(100vw - 2rem);
       animation: slideDown 0.2s ease-out;
   }
 

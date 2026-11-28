@@ -23,12 +23,12 @@
         @endif
 
         <!-- Page Heading -->
-        <div class="flex flex-wrap justify-between gap-3 mb-8">
-            <div class="flex min-w-72 flex-col gap-2">
-                <p class="text-slate-900 dark:text-slate-50 text-4xl font-black leading-tight tracking-[-0.033em]">
+        <div class="flex flex-wrap justify-between gap-3 mb-6 sm:mb-8">
+            <div class="flex flex-col gap-2">
+                <p class="text-slate-900 dark:text-slate-50 text-2xl sm:text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em]">
                     Đặt Lịch Khám Bệnh Nhanh Chóng
                 </p>
-                <p class="text-slate-600 dark:text-slate-400 text-base font-normal leading-normal">
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base font-normal leading-normal">
                     Tìm kiếm và đặt lịch với các bác sĩ chuyên khoa hàng đầu một cách dễ dàng.
                 </p>
             </div>
@@ -104,13 +104,13 @@
                         <div class="flex flex-col sm:flex-row gap-6">
                             <img class="size-24 rounded-full mx-auto sm:mx-0 object-cover" src="{{ $doctor->user->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($doctor->user->name) . '&size=150&background=0ea5e9&color=fff' }}" alt="{{ $doctor->user->name }}">
                             
-                            <div class="flex-1 text-center sm:text-left">
+                            <div class="flex-1 min-w-0 text-center sm:text-left">
                                 <div class="flex items-center justify-center sm:justify-start gap-2 mb-1">
-                                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-50">
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-50 break-words">
                                         {{ $doctor->certification }} <br> {{ $doctor->user->name }}
                                     </h3>
                                 </div>
-                                <div class="flex items-center gap-3">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 mb-1">
                                     <div class="flex items-center gap-1 text-amber-500">
                                         <span class="material-symbols-outlined !text-base" style="font-variation-settings: 'FILL' 1">star</span>
                                         <span class="text-sm font-bold text-slate-700 dark:text-slate-300">4.9</span>
@@ -128,7 +128,7 @@
                                 </div>
                             </div>
 
-                            <button type="button" class="view-schedule-btn flex-shrink-0 self-center sm:self-start mt-2 sm:mt-0 flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-6 bg-primary/20 dark:bg-primary/20 text-primary text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/30">
+                            <button type="button" class="view-schedule-btn flex-shrink-0 w-full sm:w-auto self-center sm:self-start mt-2 sm:mt-0 flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-primary/20 dark:bg-primary/20 text-primary text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/30">
                                 <span class="truncate">Xem lịch</span>
                             </button>
                         </div>
@@ -154,7 +154,7 @@
                             <div class="calendar-container mb-4"></div>
 
                             <!-- Time Slots -->
-                            <div class="time-slots-container grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+                            <div class="time-slots-container grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"></div>
 
                             <!-- Booking Form với Auto-fill -->
                             <div class="booking-form hidden mt-6">
@@ -332,7 +332,7 @@
                 const startingDayOfWeek = firstDay.getDay() === 0 ? 7 : firstDay.getDay();
                 
                 let calendarHTML = `
-                    <div class="grid grid-cols-7 gap-2 text-center mb-4">
+                    <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-4">
                         <div class="text-xs text-slate-500 dark:text-slate-400">T2</div>
                         <div class="text-xs text-slate-500 dark:text-slate-400">T3</div>
                         <div class="text-xs text-slate-500 dark:text-slate-400">T4</div>
@@ -354,7 +354,7 @@
                     const hasSchedule = schedulesData[dateStr] && schedulesData[dateStr].length > 0;
                     const isPast = new Date(dateStr) < today.setHours(0, 0, 0, 0);
                     
-                    let classes = 'p-2 rounded-full ';
+                    let classes = 'p-1.5 sm:p-2 min-h-[40px] rounded-full text-sm ';
                     if (isPast || !hasSchedule) {
                         classes += 'text-slate-400 dark:text-slate-600 cursor-not-allowed';
                     } else {
@@ -402,7 +402,7 @@
                 let slotsHTML = '';
                 times.forEach(time => {
                     const timeStr = time.time.substring(0, 5); // HH:MM
-                    let classes = 'text-center py-2 px-3 rounded-lg border ';
+                    let classes = 'text-center py-2.5 px-3 min-h-[44px] rounded-lg border ';
                     
                     if (time.is_full) {
                         classes += 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed';

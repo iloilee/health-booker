@@ -3,8 +3,8 @@
 @section('content')
 <div class="layout-container flex h-full grow flex-col">
     <div class="flex flex-1 justify-center">
-        <div class="layout-content-container flex flex-col max-w-[1280px] flex-1">
-            <main class="flex-grow px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40 py-10">
+        <div class="layout-content-container flex flex-col max-w-7xl w-full flex-1">
+            <main class="flex-grow px-4 sm:px-6 md:px-10 lg:px-16 py-8 sm:py-10">
                 <div class="space-y-8">
                     <!-- Header section -->
                     <div class="text-center">

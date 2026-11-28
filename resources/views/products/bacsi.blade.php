@@ -2,17 +2,17 @@
 @section('content')
 <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
   <div class="layout-container flex h-full grow flex-col">
-    <div class="px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40 flex flex-1 justify-center py-5">
-      <div class="layout-content-container flex flex-col max-w-[1200px] flex-1">
-        <main class="w-full py-10 px-4 md:px-0">
+    <div class="px-4 sm:px-6 md:px-10 lg:px-16 flex flex-1 justify-center py-4 sm:py-6">
+      <div class="layout-content-container flex flex-col max-w-7xl w-full flex-1">
+        <main class="w-full py-4 sm:py-8">
           <form id="filterForm" method="GET" action="{{ route('doctors.index') }}">
-            <div class="flex flex-col gap-8 md:flex-row">
-              <aside class="w-full md:w-1/4 lg:w-1/5">
-                <div class="sticky top-10">
+            <div class="flex flex-col gap-6 lg:gap-8 md:flex-row">
+              <aside class="w-full md:w-1/3 lg:w-1/4 xl:w-1/5">
+                <div class="md:sticky md:top-20 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 sm:p-5">
                   <h2 class="text-lg font-bold text-slate-900 dark:text-slate-50 mb-4">
                     Bộ lọc tìm kiếm
                   </h2>
-                  <div class="space-y-6">
+                  <div class="space-y-4 sm:space-y-5">
                     <div>
                       <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2" for="specialty">
                         Chuyên khoa
@@ -52,19 +52,19 @@
                         <option value="Khác" {{ request('gender') == 'Khác' ? 'selected' : '' }}>Khác</option>
                       </select>
                     </div>
-                    <button type="submit" class="w-full flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-slate-50 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
+                    <button type="submit" class="w-full flex cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-primary text-slate-50 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
                       <span class="truncate">Áp dụng</span>
                     </button>
                     @if(request()->has('specialty') || request()->has('experience') || request()->has('gender'))
-                      <a href="{{ route('doctors.index') }}" class="w-full flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                      <a href="{{ route('doctors.index') }}" class="w-full flex cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
                         <span class="truncate">Xóa bộ lọc</span>
                       </a>
                     @endif
                   </div>
                 </div>
               </aside>
-              <div class="w-full md:w-3/4 lg:w-4/5">
-                <div class="flex justify-between items-center mb-6">
+              <div class="w-full md:w-2/3 lg:w-3/4 xl:w-4/5 min-w-0">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
                   <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-50">
                     Danh sách Bác sĩ
                   </h1>
@@ -73,22 +73,22 @@
                   </p>
                 </div>
                 @if($doctors->count() > 0)
-                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
                     @foreach($doctors as $doctor)
-                      <div class="flex flex-col gap-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 transition-shadow hover:shadow-lg">
-                        <div class="flex items-start gap-4">
+                      <div class="flex flex-col gap-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 sm:p-6 transition-shadow hover:shadow-lg">
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4">
                           <img alt="Portrait of Dr. {{ $doctor->name }}" 
-                               class="w-24 h-24 rounded-full object-cover" 
+                               class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover shrink-0" 
                                src="{{ $doctor->user->avatar ?? $doctor->avatar ?? 'https://via.placeholder.com/150' }}">
-                          <div class="flex-1">
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-50">
+                          <div class="flex-1 min-w-0">
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-50 break-words">
                               BS. {{ $doctor->name }}
                             </h3>
                             <p class="text-sm text-primary font-medium">
                               {{ $doctor->doctorInfo->specialization->name ?? 'Chưa cập nhật' }}
                             </p>
                             <!-- Rating (tạm thời giữ nguyên) -->
-                            <div class="flex items-center gap-1 mt-1 text-yellow-500">
+                            <div class="flex items-center justify-center sm:justify-start gap-1 mt-1 text-yellow-500">
                               <span class="material-symbols-outlined !text-base">star</span>
                               <span class="material-symbols-outlined !text-base">star</span>
                               <span class="material-symbols-outlined !text-base">star</span>
@@ -106,12 +106,12 @@
                         </div>
                         <div class="flex flex-col sm:flex-row gap-3 mt-auto pt-4 border-t border-slate-200 dark:border-slate-700">
                           <a href="{{ route('doctors.show', $doctor->id) }}" 
-                             class="w-full flex items-center justify-center rounded-lg h-10 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                             class="w-full flex items-center justify-center rounded-lg h-11 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
                             Xem chi tiết
                           </a>
                           <!-- Cập nhật: Thay thế button bằng link -->
                           <a href="{{ route('booking.index', ['doctor' => $doctor->doctorInfo->id]) }}" 
-                             class="w-full flex items-center justify-center rounded-lg h-10 px-4 bg-primary text-slate-50 text-sm font-bold hover:bg-primary/90 transition-colors">
+                             class="w-full flex items-center justify-center rounded-lg h-11 px-4 bg-primary text-slate-50 text-sm font-bold hover:bg-primary/90 transition-colors">
                             Đặt lịch khám
                           </a>
                         </div>

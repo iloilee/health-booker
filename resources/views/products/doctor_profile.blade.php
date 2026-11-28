@@ -2,7 +2,10 @@
 
 <html lang="vi"><head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta name="theme-color" content="#137fec"/>
+<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"/>
+<link rel="alternate icon" href="{{ asset('favicon.ico') }}"/>
 <title>Chỉnh sửa Hồ sơ Bác sĩ - HealthBooker</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/>
@@ -103,11 +106,12 @@
 <div class="min-h-screen" id="app-container">
 <!-- BEGIN: MainHeader -->
 <header
-    class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-3 bg-white dark:bg-background-dark sticky top-0 z-50"
+    class="border-b border-solid border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark sticky top-0 z-50"
 >
+    <div class="mx-auto max-w-screen-xl flex items-center justify-between whitespace-nowrap px-4 sm:px-6 lg:px-8 py-3">
     <div class="flex items-center gap-4 text-slate-900 dark:text-slate-50">
-        <div class="size-6 text-primary">
-            <a href="{{ route('home') }}">
+        <a href="{{ route('home') }}" class="flex items-center gap-3">
+            <div class="size-7 text-primary shrink-0">
                 <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
                     <g clip-path="url(#clip0_6_330)">
                         <path clip-rule="evenodd"
@@ -120,13 +124,13 @@
                         </clipPath>
                     </defs>
                 </svg>
-        </div>
-        <h2 class="text-lg font-bold leading-tight tracking-[-0.015em]">
-            HealthBooker
-        </h2>
+            </div>
+            <h2 class="text-lg font-bold leading-tight tracking-[-0.015em]">
+                HealthBooker
+            </h2>
         </a>
 
-        <div class="hidden md:flex ml-8">
+        <div class="hidden md:flex ml-6">
             <div class="flex items-center gap-6">
                 <a class="text-slate-900 dark:text-slate-300 text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary" href="{{ route('bacsilog') }}">Tổng quan</a>
                 <a class="text-primary text-sm font-bold leading-normal"
@@ -143,7 +147,7 @@
 
         <div class="relative">
             <div id="doctorMenuBtn" class="flex items-center gap-3 cursor-pointer">
-                <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" class="w-12 h-12 rounded-full">
+                <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" class="w-10 h-10 rounded-full object-cover">
                 <div class="text-sm">
                     <p class="font-bold text-slate-900 dark:text-slate-50">{{ $doctor->user->name }}</p>
                     <p class="text-slate-500 dark:text-slate-400">{{ $doctor->specialization->name }}</p>
@@ -152,7 +156,7 @@
             </div>
 
             <div id="doctorDropdown"
-                class="absolute right-0 mt-2 w-40 bg-white dark:bg-slate-800 shadow-lg rounded-lg border border-slate-200 dark:border-slate-700 hidden">
+                class="absolute right-0 mt-2 w-44 bg-white dark:bg-slate-800 shadow-lg rounded-lg border border-slate-200 dark:border-slate-700 hidden z-50">
                 <a href="{{ route('doctor_profile') }}"
                     class="block px-4 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-700">
                     Hồ sơ cá nhân
@@ -176,27 +180,44 @@
     </div>
 
     <button
-        class="md:hidden flex items-center justify-center size-10 rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800">
-        <span class="material-symbols-outlined">menu</span>
+        type="button"
+        id="doctorMobileMenuBtn"
+        aria-label="Mở menu bác sĩ"
+        class="md:hidden flex items-center justify-center size-11 rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="material-symbols-outlined" id="doctorMobileMenuIcon">menu</span>
     </button>
+    </div>
+    <div id="doctorMobileMenu" class="md:hidden hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark px-4 py-3 space-y-1 shadow-lg">
+        <div class="flex items-center gap-3 px-2 py-2 border-b border-slate-100 dark:border-slate-800 mb-2">
+            <img src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}" class="w-10 h-10 rounded-full object-cover" alt="Avatar">
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-slate-50 truncate">{{ $doctor->user->name }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ $doctor->specialization->name }}</p>
+            </div>
+        </div>
+        <a href="{{ route('bacsilog') }}" class="flex items-center min-h-[44px] px-3 rounded-lg text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Tổng quan</a>
+        <a href="{{ route('doctor_profile') }}" class="flex items-center min-h-[44px] px-3 rounded-lg bg-primary/10 text-primary text-sm font-bold">Hồ sơ Bác sĩ</a>
+        <a href="{{ route('password.change') }}" class="flex items-center min-h-[44px] px-3 rounded-lg text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Đổi mật khẩu</a>
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="w-full flex items-center min-h-[44px] px-3 rounded-lg text-left text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30">Đăng xuất</button>
+        </form>
+    </div>
 </header>
 
 <!-- END: MainHeader -->
 <!-- BEGIN: MainContent -->
-<main class="max-w-screen-xl mx-auto px-6 py-10">
+<main class="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
 <!-- Page Title and Actions -->
-<div class="flex justify-between items-center mb-6">
-<h2 class="font-bold text-hb-text-primary text-3xl">Chỉnh sửa Hồ sơ Bác sĩ</h2>
-<div class="flex space-x-3">
-<button id="editBtn" class="bg-hb-blue hover:bg-hb-blue-dark text-white font-semibold py-2 px-4 rounded-lg">Chỉnh sửa</button> 
-<button id="cancelBtn" class="hidden hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg transition-colors bg-gray-100">Hủy</button>
-<button id="saveBtn" class="hidden bg-hb-blue hover:bg-hb-blue-dark text-white font-semibold py-2 px-4 rounded-lg transition-colors">Lưu thay đổi</button>
+<div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+<h2 class="font-bold text-hb-text-primary text-2xl sm:text-3xl">Chỉnh sửa Hồ sơ Bác sĩ</h2>
+<div class="flex flex-wrap gap-2 sm:gap-3">
+<button id="editBtn" class="bg-hb-blue hover:bg-hb-blue-dark text-white font-semibold py-2.5 px-4 min-h-[44px] rounded-lg">Chỉnh sửa</button> 
+<button id="cancelBtn" class="hidden hover:bg-gray-300 text-gray-800 font-semibold py-2.5 px-4 min-h-[44px] rounded-lg transition-colors bg-gray-100">Hủy</button>
+<button id="saveBtn" class="hidden bg-hb-blue hover:bg-hb-blue-dark text-white font-semibold py-2.5 px-4 min-h-[44px] rounded-lg transition-colors">Lưu thay đổi</button>
 </div>
 </div>
 <!-- Main Grid Layout -->
-<form id="doctorProfileForm" method="POST" action="{{ route('doctor.profile.update') }}">
-  @csrf
-  @method('POST')
   <form id="doctorProfileForm" method="POST" action="{{ route('doctor.profile.update') }}" enctype="multipart/form-data">
     @csrf
     @method('POST')
@@ -204,10 +225,10 @@
 <!-- BEGIN: LeftColumn -->
 <div class="lg:col-span-2 space-y-6">
 <!-- Card: Personal Information -->
-<section class="bg-white rounded-xl p-8 shadow" data-purpose="personal-information-card">
+<section class="bg-white rounded-xl p-5 sm:p-8 shadow" data-purpose="personal-information-card">
 <h3 class="font-bold mb-6 text-xl">Thông tin cá nhân</h3>
 <div class="space-y-6">
-<div class="flex items-start space-x-6">
+<div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
 <!-- Profile Picture -->
 <div class="relative flex-shrink-0">
 <img id="avatarPreview" alt="Avatar bác sĩ" class="w-20 h-20 rounded-full object-cover" src="{{ $doctor->user->avatar ?? asset('images/default.jpg') }}"/>
@@ -344,15 +365,35 @@
         const saveBtn = document.getElementById("saveBtn");
         const cancelBtn = document.getElementById("cancelBtn");
 
-        btn.addEventListener("click", function () {
-            dropdown.classList.toggle("hidden");
-        });
+        if (btn && dropdown) {
+            btn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                dropdown.classList.toggle("hidden");
+            });
 
-        document.addEventListener("click", function (event) {
-            if (!btn.contains(event.target) && !dropdown.contains(event.target)) {
-                dropdown.classList.add("hidden");
-            }
-        });
+            document.addEventListener("click", function (event) {
+                if (!btn.contains(event.target) && !dropdown.contains(event.target)) {
+                    dropdown.classList.add("hidden");
+                }
+            });
+        }
+
+        const mobileBtn = document.getElementById("doctorMobileMenuBtn");
+        const mobileMenu = document.getElementById("doctorMobileMenu");
+        const mobileIcon = document.getElementById("doctorMobileMenuIcon");
+        if (mobileBtn && mobileMenu) {
+            mobileBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                const isHidden = mobileMenu.classList.toggle("hidden");
+                if (mobileIcon) mobileIcon.textContent = isHidden ? "menu" : "close";
+            });
+            document.addEventListener("click", function (event) {
+                if (!mobileMenu.classList.contains("hidden") && !mobileBtn.contains(event.target) && !mobileMenu.contains(event.target)) {
+                    mobileMenu.classList.add("hidden");
+                    if (mobileIcon) mobileIcon.textContent = "menu";
+                }
+            });
+        }
 
         // Chỉ cho phép chỉnh sửa các trường cá nhân (chứa name attribute và nằm trong personal-information-card)
         const personalSection = document.querySelector('[data-purpose="personal-information-card"]');

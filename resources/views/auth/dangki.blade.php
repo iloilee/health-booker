@@ -2,8 +2,10 @@
 <html class="light" lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <title>Đăng ký - HealthBooker</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
@@ -50,9 +52,8 @@
         class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-8"
       >
         <div class="flex flex-col items-center">
-          <div class="flex items-center gap-3">
-            <div class="size-8 text-primary">
-            <a href="{{ route('home') }}">
+          <a href="{{ route('home') }}" class="flex items-center gap-3">
+            <div class="size-8 text-primary shrink-0">
               <svg
                 fill="none"
                 viewBox="0 0 48 48"
@@ -73,11 +74,10 @@
                 </defs>
               </svg>
             </div>
-              <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-50">
-                HealthBooker
-              </h1>
-            </a>
-          </div>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-50">
+              HealthBooker
+            </h1>
+          </a>
           <p class="mt-2 text-center text-slate-600 dark:text-slate-400">
             Tạo tài khoản để bắt đầu hành trình chăm sóc sức khỏe của bạn.
           </p>

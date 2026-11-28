@@ -3,11 +3,11 @@
 @section('content')
 <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
     <div class="layout-container flex h-full grow flex-col">
-        <div class="px-4 sm:px-8 md:px-12 lg:px-20 xl:px-40 flex flex-1 justify-center py-5">
-            <div class="layout-content-container flex flex-col max-w-[1200px] flex-1">
+        <div class="px-4 sm:px-6 md:px-10 lg:px-16 flex flex-1 justify-center py-5">
+            <div class="layout-content-container flex flex-col max-w-[1200px] w-full flex-1">
                 <!-- Breadcrumb -->
-                <nav class="mb-6" aria-label="Breadcrumb">
-                    <ol class="flex items-center space-x-2">
+                <nav class="mb-4 sm:mb-6" aria-label="Breadcrumb">
+                    <ol class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <li>
                             <a href="{{ route('home') }}" class="text-sm text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary">
                                 Trang chủ
@@ -30,28 +30,28 @@
                     </ol>
                 </nav>
 
-                <main class="w-full py-10">
+                <main class="w-full py-4 sm:py-8">
                     <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-hidden">
                         <!-- Header Section -->
-                        <div class="p-6 md:p-8 border-b border-slate-200 dark:border-slate-700">
-                            <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
+                        <div class="p-5 sm:p-6 md:p-8 border-b border-slate-200 dark:border-slate-700">
+                            <div class="flex flex-col md:flex-row items-center md:items-center gap-6">
                                 <!-- Avatar -->
                                 <div class="flex-shrink-0">
                                     <img 
                                         src="{{ $doctorInfo->avatar ?? $doctorInfo->user->avatar ?? 'https://via.placeholder.com/300x300?text=Doctor' }}" 
                                         alt="BS. {{ $doctorInfo->user->name }}"
-                                        class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white dark:border-slate-700 shadow-lg"
+                                        class="w-28 h-28 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white dark:border-slate-700 shadow-lg"
                                     >
                                 </div>
                                 
                                 <!-- Basic Info -->
-                                <div class="flex-1">
+                                <div class="flex-1 w-full text-center md:text-left">
                                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                         <div>
                                             <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-slate-50">
                                                 Bác Sĩ {{ $doctorInfo->user->name }}
                                             </h1>
-                                            <div class="flex items-center gap-2 mt-2">
+                                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-2">
                                                 <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary">
                                                     {{ $doctorInfo->specialization->name ?? 'Chưa cập nhật' }}
                                                 </span>
@@ -62,7 +62,7 @@
                                         </div>
                                         
                                         <!-- Rating -->
-                                        <div class="flex flex-col items-end">
+                                        <div class="flex flex-col items-center md:items-end">
                                             <div class="flex items-center gap-1">
                                                 <div class="flex text-yellow-500">
                                                     @for($i = 1; $i <= 5; $i++)
@@ -198,38 +198,38 @@
                                             Thông tin liên hệ
                                         </h2>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                            <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg min-w-0">
+                                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                                                     <span class="material-symbols-outlined text-primary">mail</span>
                                                 </div>
-                                                <div>
+                                                <div class="min-w-0">
                                                     <p class="text-sm text-slate-600 dark:text-slate-400">Email</p>
-                                                    <p class="font-medium text-slate-900 dark:text-slate-50">{{ $doctorInfo->user->email }}</p>
+                                                    <p class="font-medium text-slate-900 dark:text-slate-50 break-all">{{ $doctorInfo->user->email }}</p>
                                                 </div>
                                             </div>
-                                            <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                            <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg min-w-0">
+                                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                                                     <span class="material-symbols-outlined text-primary">phone</span>
                                                 </div>
-                                                <div>
+                                                <div class="min-w-0">
                                                     <p class="text-sm text-slate-600 dark:text-slate-400">Điện thoại</p>
-                                                    <p class="font-medium text-slate-900 dark:text-slate-50">{{ $doctorInfo->phone ?? $doctorInfo->user->phone ?? 'Chưa cập nhật' }}</p>
+                                                    <p class="font-medium text-slate-900 dark:text-slate-50 break-words">{{ $doctorInfo->phone ?? $doctorInfo->user->phone ?? 'Chưa cập nhật' }}</p>
                                                 </div>
                                             </div>
-                                            <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                            <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg min-w-0">
+                                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                                                     <span class="material-symbols-outlined text-primary">home_pin</span>
                                                 </div>
-                                                <div>
+                                                <div class="min-w-0">
                                                     <p class="text-sm text-slate-600 dark:text-slate-400">Phòng khám</p>
-                                                    <p class="font-medium text-slate-900 dark:text-slate-50">{{ $doctorInfo->clinic->name ?? 'Chưa cập nhật' }}</p>
+                                                    <p class="font-medium text-slate-900 dark:text-slate-50 break-words">{{ $doctorInfo->clinic->name ?? 'Chưa cập nhật' }}</p>
                                                 </div>
                                             </div>
-                                            <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                            <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg min-w-0">
+                                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                                                     <span class="material-symbols-outlined text-primary">transgender</span>
                                                 </div>
-                                                <div>
+                                                <div class="min-w-0">
                                                     <p class="text-sm text-slate-600 dark:text-slate-400">Giới tính</p>
                                                     <p class="font-medium text-slate-900 dark:text-slate-50">{{ $doctorInfo->user->gender }}</p>
                                                 </div>
@@ -370,8 +370,8 @@
                                 @if($feedbacks->count() > 0)
                                     <div class="space-y-6">
                                         @foreach($feedbacks as $feedback)
-                                            <div class="bg-slate-50 dark:bg-slate-900 rounded-xl p-6">
-                                                <div class="flex items-start justify-between mb-4">
+                                            <div class="bg-slate-50 dark:bg-slate-900 rounded-xl p-4 sm:p-6">
+                                                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-4">
                                                     <div class="flex items-center gap-3">
                                                         {{-- @if($feedback->patient && $feedback->patient->user->avatar)
                                                             <img 

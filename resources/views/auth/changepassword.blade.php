@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html class="light" lang="vi"><head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Trang Đổi Mật Khẩu HealthBooker</title>
+<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
+<link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -45,23 +47,23 @@
 <div class="flex min-h-screen w-full items-center justify-center bg-slate-50 p-4 dark:bg-slate-900">
 <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-lg dark:bg-slate-800 sm:p-8">
 <div class="mb-6 flex flex-col items-center text-center">
-<div class="mb-4 flex items-center gap-3">
-<div class="size-8 text-primary">
-<a href="{{ route('home') }}" class="flex items-center gap-2">
-    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-    <g clip-path="url(#clip0_6_330)">
-    <path clip-rule="evenodd" d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z" fill="currentColor" fill-rule="evenodd"></path>
-    </g>
-    <defs>
-    <clipPath id="clip0_6_330">
-    <rect fill="white" height="48" width="48"></rect>
-    </clipPath>
-    </defs>
-    </svg>
+<div class="mb-4 flex items-center justify-center">
+<a href="{{ route('home') }}" class="flex items-center gap-2.5">
+    <div class="size-8 text-primary shrink-0">
+        <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <g clip-path="url(#clip0_6_330)">
+        <path clip-rule="evenodd" d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z" fill="currentColor" fill-rule="evenodd"></path>
+        </g>
+        <defs>
+        <clipPath id="clip0_6_330">
+        <rect fill="white" height="48" width="48"></rect>
+        </clipPath>
+        </defs>
+        </svg>
     </div>
     <h2 class="text-xl font-bold text-slate-900 dark:text-slate-50">HealthBooker</h2>
-    </div>
 </a>
+</div>
 <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-50">Đổi Mật Khẩu</h1>
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Cập nhật mật khẩu của bạn để bảo vệ tài khoản.</p>
 </div>
