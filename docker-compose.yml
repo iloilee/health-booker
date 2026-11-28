@@ -1,0 +1,58 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: healthbooker-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: healthbooker
+      MARIADB_USER: healthbooker
+      MARIADB_PASSWORD: ${DB_PASSWORD:-changeme}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-changeme_root}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-buffer-pool-size=128M
+    volumes:
+      - healthbooker_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - healthbooker_net
+
+  web:
+    build: .
+    container_name: healthbooker-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8089:80"
+    environment:
+      APP_NAME: HealthBooker
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://healthbooker.anubis.id.vn
+      APP_KEY: ${APP_KEY}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: healthbooker
+      DB_USERNAME: healthbooker
+      DB_PASSWORD: ${DB_PASSWORD:-changeme}
+      SESSION_DRIVER: database
+      CACHE_STORE: file
+      QUEUE_CONNECTION: database
+      LOG_CHANNEL: stderr
+    volumes:
+      - healthbooker_storage:/var/www/html/storage/app/public
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - healthbooker_net
+
+volumes:
+  healthbooker_db_data:
+  healthbooker_storage:
+
+networks:
+  healthbooker_net:
+    driver: bridge

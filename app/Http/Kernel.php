@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 class Kernel extends HttpKernel
 {
     protected $middleware = [
-        // global middleware
+        \Illuminate\Http\Middleware\TrustProxies::class,
     ];
 
     protected $middlewareGroups = [
