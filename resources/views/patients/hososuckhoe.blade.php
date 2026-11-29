@@ -202,17 +202,25 @@
     <div class="flex flex-1 justify-center">
         <div class="layout-content-container flex flex-col max-w-[1280px] flex-1">
             <main class="flex flex-col gap-8 px-4 md:px-10 py-8">
+                @if(session('success'))
+                    <div class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
+                        {{ session('success') }}
+                    </div>
+                @endif
+                @if($errors->any())
+                    <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+                        <ul class="list-disc pl-5 space-y-1">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 {{-- <!-- Thông tin bệnh nhân -->
                 <div class="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
                     <div class="flex items-center gap-6">
                         <div class="w-24 h-24 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center overflow-hidden border-2 border-primary/20">
-                            @if($user->avatar)
-                                <img alt="Patient" class="w-full h-full object-cover" src="{{ $user->avatar }}">
-                            @else
-                                <span class="material-symbols-outlined text-4xl text-slate-400">
-                                    person
-                                </span>
-                            @endif
+                            <img alt="Patient" class="w-full h-full object-cover" src="{{ $user->avatar_url }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'">
                         </div>
                         <div>
                             <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
@@ -406,13 +414,7 @@
                 <div class="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
                     <div class="flex items-center gap-6">
                         <div class="w-24 h-24 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center overflow-hidden border-2 border-primary/20">
-                            @if($user->avatar)
-                                <img alt="Patient" class="w-full h-full object-cover" src="{{ $user->avatar }}">
-                            @else
-                                <span class="material-symbols-outlined text-4xl text-slate-400">
-                                    person
-                                </span>
-                            @endif
+                            <img alt="Patient" class="w-full h-full object-cover" src="{{ $user->avatar_url }}" onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'">
                         </div>
                         <div>
                             <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
@@ -451,13 +453,14 @@
                             </div>
                         </div>
                     </div>
-                    <!-- ... nút đặt lịch ... -->
-                    <div class="flex gap-3 w-full md:w-auto">
-                        <a href="{{ route('booking.index') }}">
-                            <button class="flex-1 md:flex-none items-center justify-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg font-medium hover:bg-primary/90 transition-colors flex">
-                                <span class="material-symbols-outlined text-lg">edit_calendar</span>
-                                Đặt lịch khám mới
-                            </button>
+                    <div class="flex flex-wrap gap-3 w-full md:w-auto">
+                        <button type="button" onclick="openHealthModal()" class="flex-1 md:flex-none items-center justify-center gap-2 border border-primary text-primary px-5 py-2.5 rounded-lg font-medium hover:bg-primary/10 transition-colors flex">
+                            <span class="material-symbols-outlined text-lg">edit</span>
+                            Cập nhật chỉ số sức khỏe
+                        </button>
+                        <a href="{{ route('booking.index') }}" class="flex-1 md:flex-none items-center justify-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg font-medium hover:bg-primary/90 transition-colors flex">
+                            <span class="material-symbols-outlined text-lg">edit_calendar</span>
+                            Đặt lịch khám mới
                         </a>
                     </div>
                 </div>
@@ -560,6 +563,17 @@
                                     {{ $appointment->status->name }}
                                 </span>
                                 @endif
+                                @if((int) $appointment->statusId === 3)
+                                  @if($appointment->feedbacks->isEmpty())
+                                  <button type="button" onclick="openFeedbackModal({{ $appointment->id }}, {{ \Illuminate\Support\Js::from($appointment->doctor->user->name ?? 'Bác sĩ') }})" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">
+                                    Đánh giá bác sĩ
+                                  </button>
+                                  @else
+                                  <span class="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                                    Đã đánh giá ({{ $appointment->feedbacks->first()->rating }} ★)
+                                  </span>
+                                  @endif
+                                @endif
                             </div>
                         </div>
                         @empty
@@ -641,6 +655,165 @@
         }
         
     });
+
+    function openHealthModal() {
+        const modal = document.getElementById('healthProfileModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    }
+
+    function closeHealthModal() {
+        const modal = document.getElementById('healthProfileModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+    function openFeedbackModal(appointmentId, doctorName) {
+        document.getElementById('feedbackAppointmentId').value = appointmentId;
+        document.getElementById('feedbackDoctorName').textContent = 'BS. ' + doctorName;
+        document.getElementById('feedbackContent').value = '';
+        setFeedbackRating(5);
+        const modal = document.getElementById('feedbackModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeFeedbackModal() {
+        const modal = document.getElementById('feedbackModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function setFeedbackRating(rating) {
+        document.getElementById('feedbackRating').value = rating;
+        document.querySelectorAll('#feedbackStars button').forEach(btn => {
+            const val = parseInt(btn.getAttribute('data-star'), 10);
+            btn.classList.toggle('text-amber-400', val <= rating);
+            btn.classList.toggle('text-slate-300', val > rating);
+            btn.classList.toggle('dark:text-slate-600', val > rating);
+        });
+    }
+
+    function submitFeedback(e) {
+        e.preventDefault();
+        const id = document.getElementById('feedbackAppointmentId').value;
+        const rating = parseInt(document.getElementById('feedbackRating').value, 10);
+        const content = document.getElementById('feedbackContent').value.trim();
+        const btn = document.getElementById('feedbackSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi...';
+
+        fetch(`/patient/appointments/${id}/feedback`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ rating, content })
+        })
+        .then(r => r.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.textContent = 'Gửi đánh giá';
+            if (data.success) {
+                alert(data.message || 'Cảm ơn bạn đã đánh giá!');
+                location.reload();
+            } else {
+                alert(data.message || 'Không thể gửi đánh giá');
+            }
+        })
+        .catch(() => {
+            btn.disabled = false;
+            btn.textContent = 'Gửi đánh giá';
+            alert('Có lỗi xảy ra khi gửi đánh giá');
+        });
+    }
 </script>
+
+<!-- Modal Cập nhật Hồ sơ sức khỏe -->
+<div id="healthProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="w-full max-w-lg rounded-xl bg-white dark:bg-slate-800 p-6 shadow-xl border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3 mb-4">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Cập nhật chỉ số sức khỏe</h3>
+      <button type="button" onclick="closeHealthModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" action="{{ route('hososuckhoe.update') }}" class="space-y-4">
+      @csrf
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="blood_type" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nhóm máu</label>
+          <select id="blood_type" name="blood_type" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white">
+            <option value="">-- Chọn --</option>
+            @foreach(['A+','A-','B+','B-','AB+','AB-','O+','O-'] as $bt)
+              <option value="{{ $bt }}" {{ old('blood_type', $user->extraInfo?->blood_type) === $bt ? 'selected' : '' }}>{{ $bt }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div>
+          <label for="height" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Chiều cao (cm)</label>
+          <input id="height" type="number" name="height" min="50" max="250" value="{{ old('height', $user->extraInfo?->height) }}" placeholder="VD: 170" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label for="weight" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Cân nặng (kg)</label>
+          <input id="weight" type="number" name="weight" min="10" max="300" value="{{ old('weight', $user->extraInfo?->weight) }}" placeholder="VD: 65" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+        </div>
+      </div>
+      <div>
+        <label for="historyBreath" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Tiền sử bệnh / Hô hấp</label>
+        <textarea id="historyBreath" name="historyBreath" rows="2" maxlength="1000" placeholder="VD: Viêm mũi dị ứng, hen suyễn..." class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white">{{ old('historyBreath', $user->extraInfo?->historyBreath) }}</textarea>
+      </div>
+      <div>
+        <label for="moreInfo" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Dị ứng thuốc &amp; Ghi chú thêm</label>
+        <textarea id="moreInfo" name="moreInfo" rows="2" maxlength="1000" placeholder="VD: Dị ứng Penicillin, tiền sử gia đình..." class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white">{{ old('moreInfo', $user->extraInfo?->moreInfo) }}</textarea>
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="closeHealthModal()" class="rounded-lg border border-slate-200 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">Hủy</button>
+        <button type="submit" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90">Lưu chỉ số</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Đánh giá bác sĩ -->
+<div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-800 p-6 shadow-xl border border-slate-200 dark:border-slate-700">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3 mb-4">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Đánh giá bác sĩ</h3>
+      <button type="button" onclick="closeFeedbackModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+      Bác sĩ: <strong id="feedbackDoctorName" class="text-slate-900 dark:text-white"></strong>
+    </p>
+    <form id="feedbackForm" onsubmit="submitFeedback(event)">
+      <input type="hidden" id="feedbackAppointmentId" />
+      <input type="hidden" id="feedbackRating" value="5" />
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Mức độ hài lòng *</label>
+        <div class="flex items-center gap-2" id="feedbackStars">
+          @for($s = 1; $s <= 5; $s++)
+          <button type="button" onclick="setFeedbackRating({{ $s }})" data-star="{{ $s }}" class="text-3xl leading-none text-amber-400 transition-transform hover:scale-110">★</button>
+          @endfor
+        </div>
+      </div>
+      <div class="mb-5">
+        <label for="feedbackContent" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Nhận xét của bạn</label>
+        <textarea id="feedbackContent" rows="3" maxlength="1000" placeholder="Chia sẻ trải nghiệm khám bệnh..." class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white"></textarea>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button type="button" onclick="closeFeedbackModal()" class="rounded-lg border border-slate-200 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">Hủy</button>
+        <button type="submit" id="feedbackSubmitBtn" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90">Gửi đánh giá</button>
+      </div>
+    </form>
+  </div>
+</div>
 </body>
 </html>

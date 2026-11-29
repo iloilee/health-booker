@@ -342,12 +342,19 @@
                         >
                           Xem kết quả
                         </a>
+                        @if($appointment->feedbacks->isEmpty())
                         <button
-                          class="w-full sm:w-auto text-sm font-semibold text-gray-400 cursor-not-allowed"
-                          disabled
+                          type="button"
+                          onclick="openFeedbackModal({{ $appointment->id }}, {{ \Illuminate\Support\Js::from($appointment->doctor->user->name ?? 'Bác sĩ') }})"
+                          class="w-full sm:w-auto text-sm font-semibold text-amber-600 dark:text-amber-400 hover:underline"
                         >
-                          Đã khám
+                          Đánh giá bác sĩ
                         </button>
+                        @else
+                        <span class="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                          Đã đánh giá ({{ $appointment->feedbacks->first()->rating }} ★)
+                        </span>
+                        @endif
                         @elseif($appointment->statusId == 4)
                         <button
                           class="w-full sm:w-auto text-sm font-semibold text-status-red cursor-not-allowed"
@@ -473,6 +480,21 @@
                                   <span class="status-badge-dot bg-status-{{ $status['color'] }}"></span>
                                   {{ $status['text'] }}
                                 </span>
+                                @if((int) $history->statusId === 3)
+                                  @if($history->feedbacks->isEmpty())
+                                  <button
+                                    type="button"
+                                    onclick="openFeedbackModal({{ $history->id }}, {{ \Illuminate\Support\Js::from($history->doctor->user->name ?? 'Bác sĩ') }})"
+                                    class="mt-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline"
+                                  >
+                                    Đánh giá bác sĩ
+                                  </button>
+                                  @else
+                                  <span class="mt-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+                                    Đã đánh giá ({{ $history->feedbacks->first()->rating }} ★)
+                                  </span>
+                                  @endif
+                                @endif
                               </div>
                             </div>
                           </div>
@@ -723,5 +745,104 @@
       }
 
       </script>
+
+    <!-- Modal Đánh giá bác sĩ -->
+    <div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-800 p-6 shadow-xl border border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3 mb-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Đánh giá bác sĩ</h3>
+          <button type="button" onclick="closeFeedbackModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+          Bác sĩ: <strong id="feedbackDoctorName" class="text-slate-900 dark:text-white"></strong>
+        </p>
+        <form id="feedbackForm" onsubmit="submitFeedback(event)">
+          <input type="hidden" id="feedbackAppointmentId" />
+          <input type="hidden" id="feedbackRating" value="5" />
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Mức độ hài lòng *</label>
+            <div class="flex items-center gap-2" id="feedbackStars">
+              @for($s = 1; $s <= 5; $s++)
+              <button type="button" onclick="setFeedbackRating({{ $s }})" data-star="{{ $s }}" class="text-3xl leading-none text-amber-400 transition-transform hover:scale-110">★</button>
+              @endfor
+            </div>
+          </div>
+          <div class="mb-5">
+            <label for="feedbackContent" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Nhận xét của bạn</label>
+            <textarea id="feedbackContent" rows="3" maxlength="1000" placeholder="Chia sẻ trải nghiệm khám bệnh..." class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-primary focus:ring-primary"></textarea>
+          </div>
+          <div class="flex justify-end gap-3">
+            <button type="button" onclick="closeFeedbackModal()" class="rounded-lg border border-slate-200 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">Hủy</button>
+            <button type="submit" id="feedbackSubmitBtn" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90">Gửi đánh giá</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function openFeedbackModal(appointmentId, doctorName) {
+        document.getElementById('feedbackAppointmentId').value = appointmentId;
+        document.getElementById('feedbackDoctorName').textContent = 'BS. ' + doctorName;
+        document.getElementById('feedbackContent').value = '';
+        setFeedbackRating(5);
+        const modal = document.getElementById('feedbackModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeFeedbackModal() {
+        const modal = document.getElementById('feedbackModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function setFeedbackRating(rating) {
+        document.getElementById('feedbackRating').value = rating;
+        document.querySelectorAll('#feedbackStars button').forEach(btn => {
+          const val = parseInt(btn.getAttribute('data-star'), 10);
+          btn.classList.toggle('text-amber-400', val <= rating);
+          btn.classList.toggle('text-slate-300', val > rating);
+          btn.classList.toggle('dark:text-slate-600', val > rating);
+        });
+      }
+
+      function submitFeedback(e) {
+        e.preventDefault();
+        const id = document.getElementById('feedbackAppointmentId').value;
+        const rating = parseInt(document.getElementById('feedbackRating').value, 10);
+        const content = document.getElementById('feedbackContent').value.trim();
+        const btn = document.getElementById('feedbackSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi...';
+
+        fetch(`/patient/appointments/${id}/feedback`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+          },
+          body: JSON.stringify({ rating, content })
+        })
+        .then(r => r.json())
+        .then(data => {
+          btn.disabled = false;
+          btn.textContent = 'Gửi đánh giá';
+          if (data.success) {
+            alert(data.message || 'Cảm ơn bạn đã đánh giá!');
+            location.reload();
+          } else {
+            alert(data.message || 'Không thể gửi đánh giá');
+          }
+        })
+        .catch(() => {
+          btn.disabled = false;
+          btn.textContent = 'Gửi đánh giá';
+          alert('Có lỗi xảy ra khi gửi đánh giá');
+        });
+      }
+    </script>
   </body>
 </html>

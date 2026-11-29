@@ -8,6 +8,7 @@ use App\Models\Schedule;
 use App\Models\DoctorUser;
 use App\Models\Specialization;
 use App\Models\User;
+use App\Models\Feedback;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -291,6 +292,114 @@ class AppointmentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Có lỗi xảy ra khi xử lý yêu cầu'
+            ], 500);
+        }
+    }
+
+    /**
+     * Bác sĩ đánh dấu lịch hẹn đã hoàn thành khám (AJAX)
+     */
+    public function complete($id)
+    {
+        try {
+            $appointment = Patient::findOrFail($id);
+
+            if (!$this->authorizeAppointmentAccess($appointment)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bạn không có quyền thao tác với lịch hẹn này'
+                ], 403);
+            }
+
+            if ((int) $appointment->statusId !== 2) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Chỉ có thể hoàn thành lịch hẹn đã xác nhận'
+                ], 400);
+            }
+
+            $appointment->statusId = 3;
+            $appointment->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Đã đánh dấu hoàn thành khám!'
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error completing appointment: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Có lỗi xảy ra khi hoàn thành lịch hẹn'
+            ], 500);
+        }
+    }
+
+    /**
+     * Bệnh nhân gửi đánh giá bác sĩ sau khi hoàn thành khám (AJAX)
+     */
+    public function storeFeedback(Request $request, $id)
+    {
+        try {
+            $validated = $request->validate([
+                'rating' => 'required|integer|min:1|max:5',
+                'content' => 'nullable|string|max:1000',
+            ], [
+                'rating.required' => 'Vui lòng chọn số sao đánh giá',
+                'rating.min' => 'Đánh giá tối thiểu 1 sao',
+                'rating.max' => 'Đánh giá tối đa 5 sao',
+            ]);
+
+            $user = Auth::user();
+            $appointment = Patient::findOrFail($id);
+
+            $isOwner = ((int) $appointment->userId === (int) $user->id)
+                || ($appointment->userId === null && $appointment->email === $user->email);
+
+            if (!$isOwner) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bạn không có quyền đánh giá lịch hẹn này.'
+                ], 403);
+            }
+
+            if ((int) $appointment->statusId !== 3) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Chỉ có thể đánh giá sau khi hoàn thành khám.'
+                ], 400);
+            }
+
+            if (Feedback::where('patientId', $appointment->id)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bạn đã đánh giá lịch hẹn này rồi.'
+                ], 400);
+            }
+
+            $feedback = Feedback::create([
+                'doctorId' => $appointment->doctorId,
+                'patientId' => $appointment->id,
+                'timeBooking' => $appointment->timeBooking,
+                'dateBooking' => $this->formatScheduleDate($appointment->dateBooking),
+                'rating' => (int) $validated['rating'],
+                'content' => trim((string) ($validated['content'] ?? '')) ?: null,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Cảm ơn bạn đã gửi đánh giá bác sĩ!',
+                'data' => $feedback,
+            ], 201);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?? 'Dữ liệu đánh giá không hợp lệ'
+            ], 422);
+        } catch (\Exception $e) {
+            \Log::error('Error storing feedback: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Có lỗi xảy ra khi gửi đánh giá'
             ], 500);
         }
     }

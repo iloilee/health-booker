@@ -127,9 +127,22 @@ class AuthController extends Controller
             'email.exists' => 'Email không tồn tại trong hệ thống',
         ]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        try {
+            $status = Password::sendResetLink($request->only('email'));
 
-        return back()->with('success', 'Link đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra email.');
+            if ($status === Password::RESET_LINK_SENT) {
+                return back()->with('success', 'Link đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra email.');
+            }
+
+            return back()->withErrors([
+                'email' => 'Không thể gửi email đặt lại mật khẩu lúc này. Vui lòng thử lại sau.'
+            ])->withInput();
+        } catch (\Throwable $e) {
+            \Log::warning('Password reset mail failed: ' . $e->getMessage());
+            return back()->withErrors([
+                'email' => 'Hệ thống gửi email chưa sẵn sàng hoặc cấu hình SMTP chưa hợp lệ.'
+            ])->withInput();
+        }
     }
 
     public function resetPassword(Request $request)

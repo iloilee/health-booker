@@ -41,6 +41,17 @@ services:
       CACHE_STORE: file
       QUEUE_CONNECTION: database
       LOG_CHANNEL: stderr
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@healthbooker.anubis.id.vn}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-HealthBooker}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URL: ${GOOGLE_REDIRECT_URL:-https://healthbooker.anubis.id.vn/auth/google/callback}
     volumes:
       - healthbooker_storage:/var/www/html/storage/app/public
     depends_on:

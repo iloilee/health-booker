@@ -69,6 +69,11 @@ Route::middleware(['auth', 'role:ADMIN'])->group(function () {
     // Route báo cáo & thống kê
     Route::get('/manage-reports', [ReportController::class, 'index'])->name('admin.manage-reports');
     Route::get('/manage-reports/export', [ReportController::class, 'export'])->name('admin.reports.export');
+
+    // Route quản lý tin nhắn liên hệ
+    Route::get('/manage-contacts', [ContactController::class, 'adminIndex'])->name('admin.manage-contacts');
+    Route::patch('/manage-contacts/{id}/status', [ContactController::class, 'updateStatus'])->name('admin.contacts.update-status');
+    Route::delete('/manage-contacts/{id}', [ContactController::class, 'destroy'])->name('admin.contacts.destroy');
 });
 
 Route::middleware(['auth', 'role:DOCTOR'])->group(function () {
@@ -83,6 +88,9 @@ Route::middleware(['auth', 'role:DOCTOR'])->group(function () {
 
     Route::post('/appointments/{id}/confirm', [AppointmentController::class, 'confirm'])
         ->name('appointments.confirm');
+
+    Route::post('/appointments/{id}/complete', [AppointmentController::class, 'complete'])
+        ->name('appointments.complete');
     
     Route::post('/appointments/{id}/cancel', [AppointmentController::class, 'cancel'])
         ->name('appointments.cancel');
@@ -114,7 +122,7 @@ Route::middleware(['auth', 'role:DOCTOR'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:PATIENT'])->group(function () {
-    // Route hủy lịch cho bệnh nhân
+    // Route hủy lịch & đánh giá cho bệnh nhân
     Route::post('/patient/appointments/{id}/cancel', [AppointmentController::class, 'cancelForPatient'])
         ->name('patient.appointments.cancel');
     
@@ -122,12 +130,16 @@ Route::middleware(['auth', 'role:PATIENT'])->group(function () {
     Route::get('/patient/appointments/{id}/check-cancel', [AppointmentController::class, 'checkCancelEligibility'])
         ->name('patient.appointments.checkCancel');
 
+    Route::post('/patient/appointments/{id}/feedback', [AppointmentController::class, 'storeFeedback'])
+        ->name('patient.appointments.feedback');
+
     Route::get('/benhnhanlog', [PatientController::class, 'index'])->name('benhnhanlog');
     Route::get('/datlichthanhcong', [BookingController::class, 'success'])->name('datlichthanhcong');
     Route::get('/booking', [BookingController::class, 'index'])->name('booking.index');
     Route::get('/booking/doctor/{doctorId}/schedules', [BookingController::class, 'getSchedules'])->name('booking.schedules');
     Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
     Route::get('/hososuckhoe', [PatientController::class, 'show'])->name('hososuckhoe');
+    Route::post('/hososuckhoe/update', [PatientController::class, 'updateHealthProfile'])->name('hososuckhoe.update');
 });
 
 Route::get('/chuyenkhoa', [SpecializationController::class, 'index'])

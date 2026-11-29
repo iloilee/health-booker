@@ -25,8 +25,10 @@ class ContactController extends Controller
                 'message' => $request->message,
             ]);
 
-            // Gửi email (tùy chọn - cấu hình mail sau)
-            // $this->sendEmail($contact);
+            // Gửi email thông báo khi SMTP đã được cấu hình
+            if (config('mail.default') === 'smtp' && config('mail.mailers.smtp.username')) {
+                $this->sendEmail($contact);
+            }
 
             return response()->json([
                 'success' => true,
@@ -43,17 +45,82 @@ class ContactController extends Controller
         }
     }
 
-    // Hàm gửi email (sử dụng sau khi cấu hình mail)
+    public function adminIndex(Request $request)
+    {
+        $search = $request->input('search');
+        $status = $request->input('status', 'all');
+
+        $query = Contact::query()->orderByDesc('created_at');
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('message', 'like', "%{$search}%");
+            });
+        }
+
+        if ($status && $status !== 'all' && in_array($status, ['pending', 'replied', 'closed'], true)) {
+            $query->where('status', $status);
+        }
+
+        $contacts = $query->paginate(10)->withQueryString();
+        $totalContacts = Contact::count();
+        $pendingContacts = Contact::where('status', 'pending')->count();
+        $repliedContacts = Contact::where('status', 'replied')->count();
+        $closedContacts = Contact::where('status', 'closed')->count();
+
+        return view('admin.manage-contacts', compact(
+            'contacts',
+            'totalContacts',
+            'pendingContacts',
+            'repliedContacts',
+            'closedContacts',
+            'search',
+            'status'
+        ));
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:pending,replied,closed',
+        ]);
+
+        $contact = Contact::findOrFail($id);
+        $contact->update(['status' => $validated['status']]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Đã cập nhật trạng thái tin nhắn'
+        ]);
+    }
+
+    public function destroy($id)
+    {
+        $contact = Contact::findOrFail($id);
+        $contact->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Đã xóa tin nhắn liên hệ'
+        ]);
+    }
+
     private function sendEmail($contact)
     {
         try {
-            Mail::send('emails.contact', ['contact' => $contact], function ($message) use ($contact) {
-                $message->to('admin@healthbooker.com')
+            $toAddress = config('mail.mailers.smtp.username') ?: config('mail.from.address');
+            if (!$toAddress) {
+                return;
+            }
+            Mail::send('emails.contact', ['contact' => $contact], function ($message) use ($contact, $toAddress) {
+                $message->to($toAddress)
+                    ->replyTo($contact->email, $contact->name)
                     ->subject('Liên hệ mới từ ' . $contact->name);
-                $message->from($contact->email, $contact->name);
             });
-        } catch (\Exception $e) {
-            Log::error('Email sending failed: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            Log::warning('Contact email sending skipped/failed: ' . $e->getMessage());
         }
     }
 }

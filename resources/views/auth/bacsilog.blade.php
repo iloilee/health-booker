@@ -766,6 +766,18 @@
                                                         </span>
                                                     </button>
                                                 @endif
+
+                                                @if($appointment->statusId == 2)
+                                                    <button
+                                                        class="text-slate-500 hover:text-blue-600 transition-colors p-1 rounded-full hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                                                        title="Hoàn thành khám"
+                                                        onclick="completeAppointment({{ $appointment->id }})"
+                                                    >
+                                                        <span class="material-symbols-outlined text-[20px]">
+                                                            task_alt
+                                                        </span>
+                                                    </button>
+                                                @endif
                                                 
                                                 @if($appointment->statusId !== 4 && $appointment->statusId !== 3)
                                                   <button
@@ -840,6 +852,33 @@
                       alert('Có lỗi xảy ra khi xác nhận lịch hẹn');
                   });
               }
+          }
+
+          function completeAppointment(appointmentId) {
+              if (!confirm('Xác nhận đã hoàn thành khám cho lịch hẹn này?')) {
+                  return;
+              }
+              fetch(`/appointments/${appointmentId}/complete`, {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json',
+                      'Accept': 'application/json',
+                      'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                  }
+              })
+              .then(response => response.json())
+              .then(data => {
+                  if (data.success) {
+                      alert(data.message || 'Đã đánh dấu hoàn thành khám!');
+                      location.reload();
+                  } else {
+                      alert('Có lỗi xảy ra: ' + (data.message || 'Không xác định'));
+                  }
+              })
+              .catch(error => {
+                  console.error('Error:', error);
+                  alert('Có lỗi xảy ra khi hoàn thành lịch hẹn');
+              });
           }
 
           function approveCancellation(appointmentId, reason) {

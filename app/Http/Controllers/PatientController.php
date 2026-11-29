@@ -20,7 +20,7 @@ class PatientController extends Controller
         };
 
         // Lấy danh sách cuộc hẹn sắp tới
-        $upcomingAppointments = Patient::with(['doctor.user', 'doctor.specialization', 'status'])
+        $upcomingAppointments = Patient::with(['doctor.user', 'doctor.specialization', 'status', 'feedbacks'])
             ->where($ownershipFilter)
             ->whereDate('dateBooking', '>=', now()->format('Y-m-d'))
             ->whereNull('cancellation_reason')
@@ -30,7 +30,7 @@ class PatientController extends Controller
             ->get();
 
         // Lấy lịch sử khám bệnh
-        $medicalHistory = Patient::with(['doctor.user', 'doctor.specialization', 'status'])
+        $medicalHistory = Patient::with(['doctor.user', 'doctor.specialization', 'status', 'feedbacks'])
             ->where($ownershipFilter)
             ->whereDate('dateBooking', '<', now()->format('Y-m-d'))
             ->whereNull('cancellation_reason')
@@ -102,7 +102,7 @@ class PatientController extends Controller
             ->first();
         
         // Lấy tất cả patients để hiển thị lịch sử
-        $allPatients = Patient::with(['doctor.user', 'doctor.specialization', 'status'])
+        $allPatients = Patient::with(['doctor.user', 'doctor.specialization', 'status', 'feedbacks'])
             ->where($ownershipFilter)
             ->orderBy('dateBooking', 'desc')
             ->get();
@@ -116,6 +116,41 @@ class PatientController extends Controller
             'allPatients' => $allPatients,
             'patientCode' => $patientCode
         ]);
+    }
+
+    public function updateHealthProfile(Request $request)
+    {
+        $validated = $request->validate([
+            'blood_type' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
+            'height' => 'nullable|integer|min:50|max:250',
+            'weight' => 'nullable|integer|min:10|max:300',
+            'historyBreath' => 'nullable|string|max:1000',
+            'moreInfo' => 'nullable|string|max:1000',
+        ], [
+            'blood_type.in' => 'Nhóm máu không hợp lệ',
+            'height.integer' => 'Chiều cao phải là số nguyên (cm)',
+            'height.min' => 'Chiều cao tối thiểu 50 cm',
+            'height.max' => 'Chiều cao tối đa 250 cm',
+            'weight.integer' => 'Cân nặng phải là số nguyên (kg)',
+            'weight.min' => 'Cân nặng tối thiểu 10 kg',
+            'weight.max' => 'Cân nặng tối đa 300 kg',
+        ]);
+
+        $user = auth()->user();
+
+        ExtraInfo::updateOrCreate(
+            ['userId' => $user->id],
+            [
+                'blood_type' => $validated['blood_type'] ?: null,
+                'height' => $validated['height'] ?? null,
+                'weight' => $validated['weight'] ?? null,
+                'historyBreath' => trim((string) ($validated['historyBreath'] ?? '')) ?: null,
+                'moreInfo' => trim((string) ($validated['moreInfo'] ?? '')) ?: null,
+            ]
+        );
+
+        return redirect()->route('hososuckhoe')
+            ->with('success', 'Đã cập nhật hồ sơ sức khỏe thành công!');
     }
 
     public function edit(string $id)

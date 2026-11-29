@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class BookingController extends Controller
 {
@@ -176,6 +177,18 @@ class BookingController extends Controller
             $schedule->increment('sumBooking');
 
             DB::commit();
+
+            if (config('mail.default') === 'smtp' && config('mail.mailers.smtp.username') && !empty($patient->email)) {
+                try {
+                    $patient->load(['doctor.user', 'doctor.specialization', 'doctor.clinic']);
+                    Mail::send('emails.booking-confirmed', ['appointment' => $patient], function ($message) use ($patient) {
+                        $message->to($patient->email, $patient->name)
+                            ->subject('Xác nhận đặt lịch khám #' . $patient->id . ' - HealthBooker');
+                    });
+                } catch (\Throwable $mailEx) {
+                    Log::warning('Booking confirmation email failed: ' . $mailEx->getMessage());
+                }
+            }
 
             return redirect()->route('datlichthanhcong', ['id' => $patient->id])
                 ->with('success', 'Đặt lịch khám thành công! Chúng tôi sẽ liên hệ với bạn sớm.');
