@@ -19,25 +19,25 @@
                 <div
                   class="w-full h-full flex-shrink-0 bg-cover bg-center"
                   style="
-                    background-image: url('https://png.pngtree.com/background/20231212/original/pngtree-young-team-or-group-of-doctors-family-teamwork-medicare-photo-picture-image_6800430.jpg');
+                    background-image: url('{{ asset('images/site/hero-1.jpg') }}');
                   "
                 ></div>
                 <div
                   class="w-full h-full flex-shrink-0 bg-cover bg-center"
                   style="
-                    background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAEDHMUO95or1Omxa4z6J3jVrim0rf3TmZY9I_nZMBVYLxUFgNHKpnHsDG_0AgSggVLXcJ6ufNWcF9Y6FZg_Q56-KTkkN542FPmBxytOo6A5EZVm5HwMJ3JmaUkIOztGQ6vzUM_-1ToekXC7g-U8yiGjO2dpopwtSSr895xqOwHElBLJAOe2rs1P5LeLldlJf1cLVIeA5LNXaevmPgSqdhUm2hI2lq7NDHaFdmBJglef_HjDAs9B4TLZGQWCkqFpT2mytFDuYbyAV0');
+                    background-image: url('{{ asset('images/site/hero-2.jpg') }}');
                   "
                 ></div>
                 <div
                   class="w-full h-full flex-shrink-0 bg-cover bg-center"
                   style="
-                    background-image: url('https://hn.ss.bfcplatform.vn/tckt/2020/06/20A06001.jpg');
+                    background-image: url('{{ asset('images/site/hero-3.jpg') }}');
                   "
                 ></div>
                 <div
                   class="w-full h-full flex-shrink-0 bg-cover bg-center"
                   style="
-                    background-image: url('https://png.pngtree.com/png-clipart/20231015/original/pngtree-team-of-doctors-and-nurses-file-photo-png-image_13304628.png');
+                    background-image: url('{{ asset('images/site/hero-4.jpg') }}');
                   "
                 ></div>
               </div>
@@ -56,7 +56,7 @@
                   </p>
                 <div class="mt-6 sm:mt-8 mx-auto flex w-full max-w-2xl items-center">
                     <div class="relative w-full">
-                        <form id="searchForm" class="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-2">
+                        <form id="searchForm" action="{{ route('doctors.search') }}" method="GET" class="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-2">
                             <div class="relative w-full flex-1">
                                 <button 
                                   type="submit"
@@ -304,7 +304,7 @@
                     <img
                       class="w-12 h-12 rounded-full object-cover"
                       data-alt="Portrait of a smiling man"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9jP6rBPFJAyv4eUFJhOJ88Nxc8NkvmgWZlcPdl0OEYkdV6VgJzSY_cFbWS_NBC8Pkp3N7fIZHPhnxCLYEZfLb-MrfBtbgWp0pxMEuPHeFBHMVlDJp35xDRTgx6_FM2g0rYdNJLfWuym4wD_1j6d-kk9REhCdZEmpc7u0C2ZUjPC8XffFTcQWSGrYG8l5R5Lz7B_wG9BqBXK_Rq0XyM2hNTtYK0tImaC61kIZcMXg2rObspB64jGdHL34YSYKwOg-cCQJcEpltwFE"
+                      src="{{ asset('images/site/testimonial-1.jpg') }}"
                     />
                     <div>
                       <p class="font-bold text-slate-900 dark:text-slate-50">
@@ -328,7 +328,7 @@
                     <img
                       class="w-12 h-12 rounded-full object-cover"
                       data-alt="Portrait of a professional woman"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDGx7XCPF5qAMBAcD9ObofOvmy4mT6sxMBiQhOBWrZMI4k-9XerMsv1A18LnPCKqiw0r8_-3KH1Xr99MVfPKoAgRlgzbvLQVy5Jh7jrfHnK-zZJyNBmTHe7DOaKPjtY0tu9BI1oM1b0ohchwyX2g56IdS7RCQivbbDWKF_HElnFy_imfshgLFDparE7xdj7kutKdoclKSuPuJBx70LXzQm_bZF4fcBS-O1yQaQA9dqAy4LmYQ2sFv3XInjfZti1g5_Pv2kogO4mqk"
+                      src="{{ asset('images/site/testimonial-2.jpg') }}"
                     />
                     <div>
                       <p class="font-bold text-slate-900 dark:text-slate-50">
@@ -352,7 +352,7 @@
                     <img
                       class="w-12 h-12 rounded-full object-cover"
                       data-alt="Portrait of a happy middle-aged man"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuBI852zzHGYCool7feEvRZCttYLwzvmcIRuFkihwR-ztZiPzAAqUcdK9KExfvU5sPx3kE95EgKP-p15zgsynLpNqmzaTLw8n3HMHDQaAgW7QDv0_s4sTK9MtMnUx7oZUPfzsWGZvNAArA0jail_lwmpQHmaVETEe6EB8DFuDuJAzwyRtaY-6t-k-bx2SD9Q9PGgPPHQ46C8NmL8wGIWp9ktTUAP08WtC-RihFpsWz7DdzbD3FEQyqt5Xjx8KlrsDmvcUtiX4b9z0B0"
+                      src="{{ asset('images/site/testimonial-3.jpg') }}"
                     />
                     <div>
                       <p class="font-bold text-slate-900 dark:text-slate-50">
@@ -397,7 +397,7 @@
                       <img
                         alt="Medical research image"
                         class="aspect-[16/10] w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDQCUJw56m3H-xq82BPDJ3GMfLFGCooZ2p7-CoIHnWsc7NU1wxkQw3MZX6G_PkJiJvAM2LClpsIKJfBEwtoPsHKo7k_8iPsuKpg76jjeG98DlHN0MVWnq9zxvrMLKY0DxRM9ndLPOeTbm1Ji4SzD8BW33fCDvdUS8uwZariYuXtvMtLuswGLztLKfWctEfq6gwQO_V6rtX6uKGWIJOfLT6N2_fE2xuvSUgRoe14kCZdyTMXuKAD22Ay6vtfG-yEQB_JToe32Lj3Yc"
+                        src="{{ asset('images/site/news-1.jpg') }}"
                       />
                     </div>
                     <div class="flex flex-col gap-1">
@@ -425,7 +425,7 @@
                       <img
                         alt="Healthy food image"
                         class="aspect-[16/10] w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkwU4-0_27rDFiMV2iQM3yF5aDiXJr6GQcRwPitWem1OZQCpBe3WjU9sPO9a-skxmz3BJyBH-rwAMYILK2aey4fiiUPefiMBWaN6ZrXL8-l0Dj75mGsvjpotX9XvSN0sLZNt0FrGN1qAvJKPPTNamjqT5QDD74svnUihfsgotQRCj1mGxnWUNiA17R4PQTSiTlAPnSIhu-lT69WGNxbO9zvu6xgMOgogsARHeWxm_P1lKdyXJF3rHudJI0iWAbHvgvuSKxlpIdN9g"
+                        src="{{ asset('images/site/news-2.jpg') }}"
                       />
                     </div>
                     <div class="flex flex-col gap-1">
@@ -453,7 +453,7 @@
                       <img
                         alt="Woman meditating outdoors"
                         class="aspect-[16/10] w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3pDA5-4UCVlO1Cwp_-THfHvDoT1uJOfgcqPxPRNPTaPO47DOYSGup-yDlywfPBI_DlIRffUj-sdb4n5M98U-p-KnjufrbU7u21qqdDyBhxH8zPm1pIh2gsDJQfGkr_VyXMdGHSJ-eb2Ve1ytu1FcyG311O3afDRc9RzcKgrUIBb25hg3dZwZojhzMAZif7IejaOkbnqAm5EqpnA7bL_eq0a5Qw5-_oGiMEEFMejdKDthzdhafofwDqySbYfMcDyQ33b6W85DI2Yk"
+                        src="{{ asset('images/site/news-3.jpg') }}"
                       />
                     </div>
                     <div class="flex flex-col gap-1">
@@ -481,7 +481,7 @@
                       <img
                         alt="Doctor examining a patient's x-ray"
                         class="aspect-[16/10] w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFyr0wJZ_1_I6lvtRIRACwwvdrXBQKmSelRS7HoEcCxACNBIR_VobfJcqPcPyd-FuzGwI2P-un-msEufqFySqUr5pJt8hObDZhv8YRtrkAh7j0HshtvfTKVLOVEIf4RHPTugQ9IMolhXSZL5HR8XXh0mEa9RSX5I2_5B-TYtXYRjnOU5e5OPBON_R2ZdiOwBl14TklaJr5hHG-j3vSGnTzcLig8B-K9ZqdEces2btfv_cz5yrm0iWMPQHyXdnbcaSQLRwonvQxzLc"
+                        src="{{ asset('images/site/news-4.jpg') }}"
                       />
                     </div>
                     <div class="flex flex-col gap-1">
@@ -509,7 +509,7 @@
                       <img
                         alt="A person sleeping peacefully"
                         class="aspect-[16/10] w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdatFsojk6832TSaQUsLQnJmcuCpp07aAwNUoIXMlzmdn3zMi_F4Nb81kSjAZZtDUtBA4UcSqmc-J6ZN4ZRad3JLJeLdz17eoQMEy3UHvXERtiLJYMCfceiVCw2grjWTaua5lnUcHg4CfOwJatweov2-tocj-Z2uhWNI6S6c5AXUlBBdgVklVTGoEGiOYZp-UmF0NZJULMKB0msDSFfor1L7X0D51ZDg9XxGimstUGc8X9c8VpkzmjfuzwD3O96mitxuJcFlu4UtQ"
+                        src="{{ asset('images/site/news-5.jpg') }}"
                       />
                     </div>
                     <div class="flex flex-col gap-1">
@@ -537,7 +537,7 @@
                       <img
                         alt="A group of people doing yoga in a park"
                         class="aspect-[16/10] w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBEnEdXFq_s8I6aOX7ajXMWxRLkf1NstIIthBuhgsgxoS2AQ-WDRTeEGoUK6AMuSoRmmWrXn2ro0-e6GKBXVVo9XriHMIsU7kzgZT3M48z1GFd9v1q6rEAW6zOQ1kEqGwQ87KvqVg088F5BZcDJ5vDFdwCP-R26xlex0gTVmCrA5FBbLGmWr3KNa1pGqKCvGvkuZyTEqJXe7lyDEbDgarlDVJxNs_bpm7G1b_VYs4I0XcUnAwzM6mrCTbX7k1sjf7fuk8lHs2GeFA"
+                        src="{{ asset('images/site/news-6.jpg') }}"
                       />
                     </div>
                     <div class="flex flex-col gap-1">

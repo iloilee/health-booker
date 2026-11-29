@@ -98,11 +98,11 @@
                                             <div class="text-sm text-slate-600 dark:text-slate-400">Năm kinh nghiệm</div>
                                         </div>
                                         <div class="text-center p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                                            <div class="text-2xl font-bold text-primary">200+</div>
-                                            <div class="text-sm text-slate-600 dark:text-slate-400">Bệnh nhân</div>
+                                            <div class="text-2xl font-bold text-primary">{{ $totalPatients ?? 0 }}</div>
+                                            <div class="text-sm text-slate-600 dark:text-slate-400">Lượt đặt khám</div>
                                         </div>
                                         <div class="text-center p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                                            <div class="text-2xl font-bold text-primary">98%</div>
+                                            <div class="text-2xl font-bold text-primary">{{ isset($satisfactionRate) && $satisfactionRate !== null ? $satisfactionRate . '%' : '—' }}</div>
                                             <div class="text-sm text-slate-600 dark:text-slate-400">Hài lòng</div>
                                         </div>
                                         <div class="text-center p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">

@@ -88,14 +88,25 @@
                             <p class="text-sm text-primary font-medium">
                               {{ $doctor->doctorInfo->specialization->name ?? 'Chưa cập nhật' }}
                             </p>
-                            <!-- Rating (tạm thời giữ nguyên) -->
-                            <div class="flex items-center justify-center sm:justify-start gap-1 mt-1 text-yellow-500">
-                              <span class="material-symbols-outlined !text-base">star</span>
-                              <span class="material-symbols-outlined !text-base">star</span>
-                              <span class="material-symbols-outlined !text-base">star</span>
-                              <span class="material-symbols-outlined !text-base">star</span>
-                              <span class="material-symbols-outlined !text-base text-slate-300 dark:text-slate-600">star</span>
-                              <span class="text-sm text-slate-500 dark:text-slate-400 ml-1">(120 đánh giá)</span>
+                            @php
+                              $docAvg = round((float) ($doctor->doctorInfo->feedbacks_avg_rating ?? 0), 1);
+                              $docCount = (int) ($doctor->doctorInfo->feedbacks_count ?? 0);
+                              $docFull = (int) floor($docAvg);
+                              $docHalf = ($docAvg - $docFull) >= 0.5;
+                            @endphp
+                            <div class="flex items-center justify-center sm:justify-start gap-0.5 mt-1 text-yellow-500">
+                              @for($i = 1; $i <= 5; $i++)
+                                @if($docCount > 0 && $i <= $docFull)
+                                  <span class="material-symbols-outlined !text-base" style="font-variation-settings: 'FILL' 1;">star</span>
+                                @elseif($docCount > 0 && $docHalf && $i == $docFull + 1)
+                                  <span class="material-symbols-outlined !text-base" style="font-variation-settings: 'FILL' 1;">star_half</span>
+                                @else
+                                  <span class="material-symbols-outlined !text-base text-slate-300 dark:text-slate-600">star</span>
+                                @endif
+                              @endfor
+                              <span class="text-sm text-slate-500 dark:text-slate-400 ml-1">
+                                {{ $docCount > 0 ? number_format($docAvg, 1) . " ({$docCount} đánh giá)" : 'Chưa có đánh giá' }}
+                              </span>
                             </div>
                             <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
                               Kinh nghiệm: {{ $doctor->doctorInfo->experience_years ?? 'Chưa cập nhật' }} năm

@@ -5,9 +5,9 @@
         <div class="flex items-center gap-4">
             <img
                 class="w-16 h-16 rounded-full object-cover shrink-0"
-                src="{{ $doctor->user->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($doctor->user->name) . '&background=0D8ABC&color=fff' }}"
+                src="{{ $doctor->user->avatar_url }}"
                 alt="{{ $doctor->user->name }}"
-                onerror="this.src='https://ui-avatars.com/api/?name={{ urlencode($doctor->user->name) }}&background=0D8ABC&color=fff'"
+                onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.jpg') }}'"
             />
             <div class="flex-1 min-w-0">
                 <h3 class="font-bold text-slate-900 dark:text-slate-50 break-words">

@@ -71,10 +71,18 @@
                                             <br> {{ $doctorUser->clinic->name }}
                                             @endif
                                         </p>
+                                        @php
+                                            $docReviewsCount = (int) ($doctorUser->feedbacks_count ?? 0);
+                                            $docAvgRating = $docReviewsCount > 0 ? round((float) ($doctorUser->feedbacks_avg_rating ?? 0), 1) : 0.0;
+                                        @endphp
                                         <div class="flex items-center gap-1 mt-2">
-                                            <span class="material-symbols-outlined !text-xl text-yellow-500" style="font-variation-settings: 'FILL' 1;">star</span>
-                                            <span class="font-bold text-slate-700 dark:text-slate-200">4.8</span>
-                                            <span class="text-sm text-slate-500 dark:text-slate-400">(120 đánh giá)</span>
+                                            <span class="material-symbols-outlined !text-xl {{ $docReviewsCount > 0 ? 'text-yellow-500' : 'text-slate-300 dark:text-slate-600' }}" style="font-variation-settings: 'FILL' 1;">star</span>
+                                            @if($docReviewsCount > 0)
+                                                <span class="font-bold text-slate-700 dark:text-slate-200">{{ number_format($docAvgRating, 1) }}</span>
+                                                <span class="text-sm text-slate-500 dark:text-slate-400">({{ $docReviewsCount }} đánh giá)</span>
+                                            @else
+                                                <span class="text-sm text-slate-500 dark:text-slate-400">Chưa có đánh giá</span>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>

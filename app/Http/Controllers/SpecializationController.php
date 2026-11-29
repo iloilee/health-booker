@@ -28,7 +28,9 @@ class SpecializationController extends Controller
         
         $query = DoctorUser::where('specializationId', $id)
             ->whereNull('deleted_at')
-            ->with(['user', 'clinic', 'specialization']);
+            ->with(['user', 'clinic', 'specialization'])
+            ->withCount('feedbacks')
+            ->withAvg('feedbacks', 'rating');
         
         if (!empty($keyword)) {
             $query->whereHas('user', function($q) use ($keyword) {

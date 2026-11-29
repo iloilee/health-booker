@@ -38,7 +38,7 @@
                     class="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-xl"
                     data-alt="A diverse group of medical professionals standing together and smiling."
                     style="
-                      background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCVEq8wZaTqOSvspPT5pKn2R_x25RgxE9z2n4eByNnv8TGRWnwxfeaRqNMlboCLE7wqIXaEvhKAeyeeOAbnyZ_-n7y-oB6Y31fUw2vOFgj05_RC4PyyW3KiwrTZNvBgSfupl_BqvhK8UjKzG_nH-3BFrdgk7LpGm9y-MIcdHzrIicN8VkLfb1BjEU-bDw4t87SXmGXQ8jCf4Il_F07dh0hX_2jMprIyQbtq82tzsfciKKRDywqJ89BA-3xE3vNC7AfL_7l2mxXX64g');
+                      background-image: url('{{ asset('images/site/about-hero.jpg') }}');
                     "
                   ></div>
                   <div class="space-y-8">
@@ -259,7 +259,7 @@
                     <img
                       class="w-40 h-40 rounded-full mx-auto mb-4 object-cover"
                       data-alt="Portrait of a male CEO"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCd0FW_gOIdK7DCSwUp7NpOOuMqF_g2LiK2Iw4ItgepJcDsxI7rbJcmaSTP_y0tZhlxH_u7NCiJUg1LpuE5w6e_bREKsYemCVvoMuMdTYu31qTHhoivLBWfaqXQVoDHlOMNNtMpE6jT8GR3Vp4fgMhF65iI94Y-U7GpnYoxdQH0sdJpdc485ggtyQFwvtE7Ho75ZpyES9d-F2UIj7sUb6-N5gJcc8TG-_mkWJnx3qmV5CKiDzswNqNin87ux06mo1n3zpGb8XTLy7g"
+                      src="{{ asset('images/site/team-1.jpg') }}"
                     />
                     <h4
                       class="text-xl font-bold text-slate-900 dark:text-white"
@@ -272,7 +272,7 @@
                     <img
                       class="w-40 h-40 rounded-full mx-auto mb-4 object-cover"
                       data-alt="Portrait of a female CTO"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGDg6SJ-BFHs3MQMY4MzUMemrdYxuZHNfSMjy-ZUxoOEKt6P-plFIG3crJ1uHtMWG0SyzAwGtxj7ri94iFTn53cyJ8oJ67hd0rpLY_NzGnhxwLXSSYHzLW3gYp6bmAIgB4YPFGuqrU3ILqifq5uvafe6Q0WOw7qJB5RRkgIUWPUtJvc4AGl4B-W4IElE59MFua0pzXtUbGfHgrDDbYy37gJNByBik3sSwGikaFOWRlXukU7p2KKNJAB0_-U5812cxo1KDu_sXVQK4"
+                      src="{{ asset('images/site/team-2.jpg') }}"
                     />
                     <h4
                       class="text-xl font-bold text-slate-900 dark:text-white"
@@ -285,7 +285,7 @@
                     <img
                       class="w-40 h-40 rounded-full mx-auto mb-4 object-cover"
                       data-alt="Portrait of a male CPO"
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuByaBX-BOURiKoyLplzgM736XMJviuhDO7p2V3tDtUGYevZ36A_BdfwcaO6mF49JlUc6BFuNEbFY7zVbcPgGt-LjBEF7DyZ7YLKLKLXtACJQVrtoMlmThqVIHU3Kq7N4L2fGtwZR07WUvSTHooFb6eQOs9EPY76-wI331_fdinMFN-LsLldcnJrKinM53H-6o6WwxE-jkOmSWm0UaP8oKpqFbB3ucYd9iqGkBqQKQ6nxjeqpmBYe3aR05QAt5FOfnxZ-V7fmoJHIu8"
+                      src="{{ asset('images/site/team-3.jpg') }}"
                     />
                     <h4
                       class="text-xl font-bold text-slate-900 dark:text-white"

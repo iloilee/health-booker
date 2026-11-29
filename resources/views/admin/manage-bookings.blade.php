@@ -35,10 +35,9 @@
 @endpush
 
 @section('content')
-<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
-    <div class="flex flex-1 gap-4">
-        <form method="GET" action="{{ route('admin.manage-bookings') }}" class="relative w-full max-w-sm">
-            @csrf
+<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
+    <form method="GET" action="{{ route('admin.manage-bookings') }}" class="flex flex-1 flex-wrap items-center gap-3">
+        <div class="relative w-full sm:w-64">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
                 <span class="material-symbols-outlined text-lg">search</span>
             </span>
@@ -49,29 +48,39 @@
                 placeholder="Tìm kiếm theo tên, bác sĩ..."
                 type="text"
             />
-        </form>
+        </div>
+        <input
+            type="date"
+            name="date"
+            value="{{ $date ?? '' }}"
+            aria-label="Lọc theo ngày khám"
+            class="rounded-lg border-slate-200 bg-white py-2 px-3 text-sm focus:border-primary focus:ring-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+        />
+        <select
+            name="status"
+            onchange="this.form.submit()"
+            class="rounded-lg border-slate-200 bg-white py-2 pl-3 pr-8 text-sm focus:border-primary focus:ring-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+        >
+            <option value="all" {{ ($status ?? 'all') == 'all' ? 'selected' : '' }}>Tất cả trạng thái</option>
+            <option value="Chờ xác nhận" {{ ($status ?? '') == 'Chờ xác nhận' ? 'selected' : '' }}>Chờ xác nhận</option>
+            <option value="Đã xác nhận" {{ ($status ?? '') == 'Đã xác nhận' ? 'selected' : '' }}>Đã xác nhận</option>
+            <option value="Đã hủy" {{ ($status ?? '') == 'Đã hủy' ? 'selected' : '' }}>Đã hủy</option>
+            <option value="Đã hoàn thành" {{ ($status ?? '') == 'Đã hoàn thành' ? 'selected' : '' }}>Đã hoàn thành</option>
+        </select>
         <button
-            onclick="openFilterModal()"
+            type="submit"
             class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
             <span class="material-symbols-outlined text-lg">filter_list</span>
             Lọc
         </button>
-    </div>
-    <div class="flex gap-2">
-        <form method="GET" action="{{ route('admin.manage-bookings') }}">
-            <select
-                name="status"
-                onchange="this.form.submit()"
-                class="rounded-lg border-slate-200 bg-white py-2 pl-3 pr-8 text-sm focus:border-primary focus:ring-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-            >
-                <option value="all" {{ ($status ?? 'all') == 'all' ? 'selected' : '' }}>Tất cả trạng thái</option>
-                <option value="Chờ xác nhận" {{ ($status ?? '') == 'Chờ xác nhận' ? 'selected' : '' }}>Chờ xác nhận</option>
-                <option value="Đã xác nhận" {{ ($status ?? '') == 'Đã xác nhận' ? 'selected' : '' }}>Đã xác nhận</option>
-                <option value="Đã hủy" {{ ($status ?? '') == 'Đã hủy' ? 'selected' : '' }}>Đã hủy</option>
-                <option value="Đã hoàn thành" {{ ($status ?? '') == 'Đã hoàn thành' ? 'selected' : '' }}>Đã hoàn thành</option>
-            </select>
-        </form>
+        @if(!empty($search) || !empty($date) || (!empty($status) && $status !== 'all'))
+            <a href="{{ route('admin.manage-bookings') }}" class="text-sm font-medium text-primary hover:underline px-1">
+                Đặt lại
+            </a>
+        @endif
+    </form>
+    <div class="flex gap-2 shrink-0">
         <button
             onclick="openCreateModal()"
             class="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
@@ -356,10 +365,6 @@ function getBaseUrl() {
 // Lấy route URL đúng
 function getRouteUrl(path) {
     return `${getBaseUrl()}/${path.replace(/^\//, '')}`;
-}
-
-function openFilterModal() {
-    alert('Chức năng lọc đang được phát triển');
 }
 
 function openCreateModal() {

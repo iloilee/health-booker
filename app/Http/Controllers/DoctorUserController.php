@@ -22,7 +22,13 @@ class DoctorUserController extends Controller
         // Lấy query từ User có role là bác sĩ
         $query = User::where('roleId', 2)
             ->where('isActive', true)
-            ->with(['doctorInfo', 'doctorInfo.specialization']);
+            ->with([
+                'doctorInfo' => function ($q) {
+                    $q->with('specialization')
+                        ->withCount('feedbacks')
+                        ->withAvg('feedbacks', 'rating');
+                }
+            ]);
         
         // Lọc theo chuyên khoa
         if ($request->filled('specialty') && $request->specialty != 'Tất cả') {
@@ -103,12 +109,20 @@ class DoctorUserController extends Controller
         $averageRating = $totalReviews > 0
             ? round((float) Feedback::where('doctorId', $doctorInfo->id)->avg('rating'), 1)
             : 0.0;
+        $totalPatients = Patient::where('doctorId', $doctorInfo->id)
+            ->where('statusId', '!=', 4)
+            ->count();
+        $satisfactionRate = $totalReviews > 0
+            ? (int) round((Feedback::where('doctorId', $doctorInfo->id)->where('rating', '>=', 4)->count() / $totalReviews) * 100)
+            : null;
 
         return view('products.bacsi-chitiet', compact(
             'doctorInfo',
             'feedbacks',
             'totalReviews',
-            'averageRating'
+            'averageRating',
+            'totalPatients',
+            'satisfactionRate'
         ));
     }
 

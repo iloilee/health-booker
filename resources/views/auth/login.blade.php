@@ -51,7 +51,7 @@
                 <div class="hidden lg:flex lg:w-3/5">
                     <div class="w-full bg-center bg-no-repeat bg-cover"
                          data-alt="A friendly doctor smiling in a modern and clean hospital environment."
-                         style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAg1xnIoOW4u8gh_OOPZDAZbAUTEkG9rOHjUo-lXkaEgJhvBwGuyoO9IBO3MiSVuPec6sYqXwH-TTgOEdYrcv2zphUFz2lNtXRKel2h8GKcEwHo70BXM-luwyzvRmvDdpkq6eJ4SUwvgcYD_K0EJP-OBSOpsm7ppPKfN8GRZS9U3O6aIUxwCApP8wKS6YsgCWVMdzicO1klobCAPxKiw5zde_EffBMJiFLv97DkxewfbMXOQ2foKdinsVhcjqAl2YMfmrd6hfnRlEQ');"></div>
+                         style="background-image: url('{{ asset('images/site/login-banner.jpg') }}');"></div>
                 </div>
                 <div class="w-full lg:w-2/5 flex flex-col justify-center items-center bg-background-light dark:bg-background-dark p-6 sm:p-12">
                     <div class="w-full max-w-md flex flex-col gap-8">
@@ -131,7 +131,12 @@
 
                         <div class="grid grid-cols-2 gap-4">
                             <a href="{{ route('google.login') }}" class="flex items-center justify-center w-full h-14 px-4 gap-2 rounded-lg border border-[#cfdbe7] dark:border-gray-600 text-[#0d141b] dark:text-white bg-background-light dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                <img alt="Google logo" class="h-6 w-6" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDd3u-nu70Mh1XjATAdhLd1-9mWTnQ_PVCGX4J6OT2NUN3VuegGpAv9sI9OVssZhWP8L_gVrj4a2fyvORUSButP2DSvgXwYP2MvR3JOeU9NEhZ4TzwZFSfR0_7jTDmmkPl8ULyuYPd7UHYp-FC60bTqBtYr2hs6nWmb9bp5Ca7-9JmI58o4afkv_tdpoQnWXqIZjjnRI0sEckaVwehgvmDWnNUv197SOWp6Q5ZTHuue0ESoSFlHw1HhBAiP-6aou3s4aDjyvOgG2zo" />
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M22.578 12.245c0-.82-.072-1.616-.21-2.383h-9.804v4.505h5.62a4.803 4.803 0 0 1-2.084 3.15v2.923h3.758c2.199-2.025 3.465-5.044 3.465-8.195Z" fill="#4285F4"/>
+                                    <path d="M12.564 23c3.245 0 5.952-1.078 7.936-2.915l-3.758-2.923c-1.08.72-2.457 1.15-4.178 1.15-3.208 0-5.915-2.17-6.885-5.065H1.87v3.018A11.498 11.498 0 0 0 12.564 23Z" fill="#34A853"/>
+                                    <path d="M5.68 14.168a6.943 6.943 0 0 1 0-4.336V6.814H1.87a11.498 11.498 0 0 0 0 10.372l3.81-3.018Z" fill="#FBBC05"/>
+                                    <path d="M12.564 5.582c1.75 0 3.355.603 4.607 1.796l3.336-3.336C18.513 2.18 15.806 1 12.564 1A11.498 11.498 0 0 0 1.87 6.814l3.81 3.018c.97-2.895 3.677-5.065 6.884-5.065Z" fill="#EA4335"/>
+                                </svg>
                                 <span class="text-base font-semibold">Google</span>
                             </a>
                         </div>

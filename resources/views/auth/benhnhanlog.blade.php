@@ -337,7 +337,7 @@
                         </button>
                         @elseif($appointment->statusId == 3)
                         <a
-                          href="#"
+                          href="{{ route('hososuckhoe') }}"
                           class="w-full sm:w-auto text-sm font-semibold text-primary hover:underline"
                         >
                           Xem kết quả
