@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 
-<html lang="vi"><head>
+<html class="dark" lang="vi"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
-<meta name="theme-color" content="#137fec"/>
+<meta name="theme-color" content="#101922"/>
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"/>
 <link rel="alternate icon" href="{{ asset('favicon.ico') }}"/>
 <title>Chỉnh sửa Hồ sơ Bác sĩ - HealthBooker</title>
+@include('partials.theme-init')
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -58,9 +59,30 @@
     opacity: 0.7;
     background-color: rgba(245, 245, 245, 0.3);
   }
+
+  html.dark [data-purpose="personal-information-card"],
+  html.dark [data-purpose="professional-information-card"],
+  html.dark [data-purpose="patient-reviews-card"] {
+    background-color: #1e293b !important;
+    color: #f8fafc;
+  }
+
+  html.dark .text-hb-text-primary { color: #f8fafc !important; }
+  html.dark .text-hb-text-secondary { color: #94a3b8 !important; }
+
+  html.dark input:disabled, html.dark select:disabled, html.dark textarea:disabled {
+    background-color: #0f172a !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+  }
+
+  html.dark input:not(:disabled), html.dark select:not(:disabled), html.dark textarea:not(:disabled) {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+  }
 </style>
 </head>
-<body class="font-display bg-background-light dark:bg-background-dark">
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-50">
 @if(session('success'))
     <div
         id="toast"
@@ -139,7 +161,8 @@
         </div>
     </div>
 
-    <div class="hidden md:flex flex-1 justify-end items-center gap-4">
+    <div class="hidden md:flex flex-1 justify-end items-center gap-3">
+        @include('partials.theme-toggle')
         <button
             class="flex items-center justify-center size-10 rounded-full text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
             <span class="material-symbols-outlined">notifications</span>
@@ -179,13 +202,16 @@
         </div>
     </div>
 
-    <button
-        type="button"
-        id="doctorMobileMenuBtn"
-        aria-label="Mở menu bác sĩ"
-        class="md:hidden flex items-center justify-center size-11 rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800">
-        <span class="material-symbols-outlined" id="doctorMobileMenuIcon">menu</span>
-    </button>
+    <div class="flex items-center gap-1 md:hidden">
+        @include('partials.theme-toggle')
+        <button
+            type="button"
+            id="doctorMobileMenuBtn"
+            aria-label="Mở menu bác sĩ"
+            class="flex items-center justify-center size-11 rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <span class="material-symbols-outlined" id="doctorMobileMenuIcon">menu</span>
+        </button>
+    </div>
     </div>
     <div id="doctorMobileMenu" class="md:hidden hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark px-4 py-3 space-y-1 shadow-lg">
         <div class="flex items-center gap-3 px-2 py-2 border-b border-slate-100 dark:border-slate-800 mb-2">

@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html class="light" lang="vi">
+<html class="dark" lang="vi">
   <head>
     <meta charset="utf-8" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
+    <meta name="theme-color" content="#101922" />
     <title>Bảng Điều Khiển Bác Sĩ - HealthBooker</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
+    @include('partials.theme-init')
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
@@ -100,7 +102,8 @@
               </div>
             </div>
           </div>
-          <div class="hidden md:flex flex-1 justify-end items-center gap-4">
+          <div class="hidden md:flex flex-1 justify-end items-center gap-3">
+            @include('partials.theme-toggle')
             <button
               type="button"
               aria-label="Thông báo"
@@ -149,14 +152,17 @@
               </div>
           </div>
           </div>
-          <button
-            type="button"
-            id="doctorMobileMenuBtn"
-            aria-label="Mở menu"
-            class="md:hidden flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800"
-          >
-            <span class="material-symbols-outlined" id="doctorMobileMenuIcon">menu</span>
-          </button>
+          <div class="flex items-center gap-1 md:hidden">
+            @include('partials.theme-toggle')
+            <button
+              type="button"
+              id="doctorMobileMenuBtn"
+              aria-label="Mở menu"
+              class="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <span class="material-symbols-outlined" id="doctorMobileMenuIcon">menu</span>
+            </button>
+          </div>
           </div>
           <div id="doctorMobileMenu" class="md:hidden hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark px-4 py-3 space-y-1 shadow-lg">
             <div class="flex items-center gap-3 px-2 py-2 border-b border-slate-100 dark:border-slate-800 mb-2">

@@ -75,6 +75,8 @@
                 </a>
             </nav>
 
+            @include('partials.theme-toggle')
+
             @auth
                 @php
                     $dashboardRoute = match(Auth::user()->roleId) {
@@ -120,16 +122,19 @@
             @endauth
         </div>
 
-        <button
-            type="button"
-            id="mobileMenuBtn"
-            aria-label="Mở menu điều hướng"
-            aria-expanded="false"
-            aria-controls="mobileNavDrawer"
-            class="lg:hidden flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-            <span class="material-symbols-outlined" id="mobileMenuIcon">menu</span>
-        </button>
+        <div class="flex items-center gap-1 lg:hidden">
+            @include('partials.theme-toggle')
+            <button
+                type="button"
+                id="mobileMenuBtn"
+                aria-label="Mở menu điều hướng"
+                aria-expanded="false"
+                aria-controls="mobileNavDrawer"
+                class="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-slate-900 dark:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+                <span class="material-symbols-outlined" id="mobileMenuIcon">menu</span>
+            </button>
+        </div>
     </div>
 
     <div id="mobileNavDrawer" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 space-y-1 shadow-lg">
@@ -161,6 +166,8 @@
         </a>
 
         <div class="pt-2 mt-2 border-t border-slate-200 dark:border-slate-700">
+            @include('partials.theme-toggle')
+
             @auth
                 @php
                     $mobileDashboardRoute = match(Auth::user()->roleId) {
