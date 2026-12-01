@@ -23,3 +23,9 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 docker-compose.override.yml
+*.sql
+.env.*
+!.env.example
+cookiejar.txt
+TERMINAL_CMD.txt
+response.html

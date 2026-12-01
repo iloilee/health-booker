@@ -175,7 +175,7 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::get('/forgot-password', [AuthController::class, 'forgotPasswordForm'])->middleware('guest')->name('forgot-password');
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:10,1')->name('password.email');
 Route::get('/reset-password/{token}', [AuthController::class, 'resetPasswordForm'])->middleware('guest')->name('password.reset');
-Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.update');
 Route::get('/change-password', [AuthController::class, 'changePasswordForm'])->middleware('auth')->name('password.change');
 Route::post('/change-password', [AuthController::class, 'updatePassword'])->middleware('auth')->name('password.update.auth');
 Route::get('auth/google', [SocialController::class, 'redirectGoogle'])->middleware('guest')->name('google.login');

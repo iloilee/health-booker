@@ -6,8 +6,8 @@ services:
     environment:
       MARIADB_DATABASE: healthbooker
       MARIADB_USER: healthbooker
-      MARIADB_PASSWORD: ${DB_PASSWORD:-changeme}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-changeme_root}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set}
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-buffer-pool-size=128M
     volumes:
       - healthbooker_db_data:/var/lib/mysql
@@ -36,11 +36,14 @@ services:
       DB_PORT: "3306"
       DB_DATABASE: healthbooker
       DB_USERNAME: healthbooker
-      DB_PASSWORD: ${DB_PASSWORD:-changeme}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
       SESSION_DRIVER: database
+      SESSION_ENCRYPT: "true"
+      SESSION_SECURE_COOKIE: "true"
       CACHE_STORE: file
       QUEUE_CONNECTION: database
       LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
       MAIL_MAILER: ${MAIL_MAILER:-log}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-587}
