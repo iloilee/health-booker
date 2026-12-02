@@ -68,7 +68,7 @@
             </div>
         </div>
         <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700 text-center text-sm text-slate-500 dark:text-slate-400">
-            <p>Copyright © iLoileDev - HealthBooker - 2025</p>
+            <p>© 2025 HealthBooker - Developed by iloilee</p>
         </div>
     </div>
 </footer>

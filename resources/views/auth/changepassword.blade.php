@@ -46,7 +46,7 @@
     </script>
 </head>
 <body class="bg-background-light dark:bg-background-dark font-display text-slate-800 dark:text-slate-200">
-@include('partials.theme-toggle', ['class' => 'fixed top-4 right-4 z-50 flex items-center justify-center min-h-[42px] min-w-[42px] rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-amber-300 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+@include('partials.theme-toggle', ['class' => 'fixed top-4 right-4 z-50 flex items-center justify-center min-h-[42px] min-w-[42px] rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
 <div class="flex min-h-screen w-full items-center justify-center bg-slate-50 p-4 dark:bg-slate-900">
 <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-lg dark:bg-slate-800 sm:p-8">
 <div class="mb-6 flex flex-col items-center text-center">
