@@ -45,6 +45,9 @@ services:
       LOG_CHANNEL: stderr
       LOG_LEVEL: ${LOG_LEVEL:-warning}
       MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HUB_URL: ${MAIL_HUB_URL:-https://mail-api.anubis.id.vn}
+      MAIL_HUB_API_KEY: ${MAIL_HUB_API_KEY:-}
+      MAIL_HUB_APP: ${MAIL_HUB_APP:-healthbooker}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
