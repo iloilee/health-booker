@@ -67,7 +67,7 @@ return [
 
         'anubis_mail_hub' => [
             'transport' => 'anubis_mail_hub',
-            'url' => env('MAIL_HUB_URL', 'https://mail-api.anubis.id.vn'),
+            'endpoint' => env('MAIL_HUB_URL', 'https://mail-api.anubis.id.vn'),
             'api_key' => env('MAIL_HUB_API_KEY', ''),
             'app' => env('MAIL_HUB_APP', 'healthbooker'),
         ],

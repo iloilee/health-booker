@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
 
         Mail::extend('anubis_mail_hub', function (array $config) {
             return new AnubisMailHubTransport(
-                (string) ($config['url'] ?? 'https://mail-api.anubis.id.vn'),
+                (string) ($config['endpoint'] ?? 'https://mail-api.anubis.id.vn'),
                 (string) ($config['api_key'] ?? ''),
                 (string) ($config['app'] ?? 'healthbooker')
             );
