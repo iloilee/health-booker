@@ -65,6 +65,13 @@ return [
             'transport' => 'resend',
         ],
 
+        'anubis_mail_hub' => [
+            'transport' => 'anubis_mail_hub',
+            'url' => env('MAIL_HUB_URL', 'https://mail-api.anubis.id.vn'),
+            'api_key' => env('MAIL_HUB_API_KEY', ''),
+            'app' => env('MAIL_HUB_APP', 'healthbooker'),
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),

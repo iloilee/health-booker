@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Mail\AnubisMailHubTransport;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,5 +28,13 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
+
+        Mail::extend('anubis_mail_hub', function (array $config) {
+            return new AnubisMailHubTransport(
+                (string) ($config['url'] ?? 'https://mail-api.anubis.id.vn'),
+                (string) ($config['api_key'] ?? ''),
+                (string) ($config['app'] ?? 'healthbooker')
+            );
+        });
     }
 }
