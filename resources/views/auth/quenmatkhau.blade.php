@@ -149,7 +149,7 @@
 
                   @if(config('services.turnstile.site_key'))
                     <div class="flex justify-center">
-                      <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+                      <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-theme="auto"></div>
                     </div>
                   @endif
 

@@ -26,6 +26,12 @@ class AuthController extends Controller
             'password'=>'required'
         ]);
 
+        if (!$this->verifyTurnstile($request)) {
+            return back()->withErrors([
+                'email' => 'Xác minh bảo mật thất bại. Vui lòng thử lại.'
+            ])->withInput($request->except('password'));
+        }
+
         $credentials = $request->only('email', 'password');
         $user = User::where('email', $request->email)->first();
 
@@ -103,6 +109,12 @@ class AuthController extends Controller
             'password.min' => 'Mật khẩu phải từ 6 ký tự trở lên',
             'password.confirmed' => 'Xác nhận mật khẩu không khớp',
         ]);
+
+        if (!$this->verifyTurnstile($request)) {
+            return back()->withErrors([
+                'email' => 'Xác minh bảo mật thất bại. Vui lòng thử lại.'
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
 
         User::create([
             'name' => $request->name,

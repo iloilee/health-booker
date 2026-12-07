@@ -9,6 +9,9 @@
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     @include('partials.theme-init')
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    @if(config('services.turnstile.site_key'))
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -132,6 +135,12 @@
 
                             @if($errors->any())
                                 <p class="text-red-500">{{ $errors->first() }}</p>
+                            @endif
+
+                            @if(config('services.turnstile.site_key'))
+                                <div class="flex justify-center">
+                                    <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-theme="auto"></div>
+                                </div>
                             @endif
 
                             <button type="submit" class="flex items-center justify-center w-full h-14 px-6 rounded-lg bg-primary text-white text-base font-bold transition-colors hover:bg-primary/90">

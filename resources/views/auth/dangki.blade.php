@@ -9,6 +9,9 @@
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     @include('partials.theme-init')
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    @if(config('services.turnstile.site_key'))
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link
@@ -223,6 +226,11 @@
               </button>
             </div>
           </div>
+          @if(config('services.turnstile.site_key'))
+            <div class="flex justify-center">
+              <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-theme="auto"></div>
+            </div>
+          @endif
           <button
             class="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-primary h-10 px-4 text-sm font-bold leading-normal tracking-[0.015em] text-slate-50 transition-colors hover:bg-primary/90"
             type="submit"
