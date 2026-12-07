@@ -24,6 +24,7 @@ class User extends Authenticatable
     protected $casts = [
         'isActive' => 'boolean',
         'date_of_birth' => 'date',
+        'session_version' => 'integer',
     ];
 
     public function doctorInfo()

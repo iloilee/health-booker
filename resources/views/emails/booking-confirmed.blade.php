@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
-    <title>Xác nhận đặt lịch khám - HealthBooker</title>
+    <title>HealthBooker | Xác nhận đặt lịch khám</title>
 </head>
 <body style="font-family: Arial, sans-serif; background-color: #f6f7f8; color: #0f172a; padding: 24px;">
     <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0;">

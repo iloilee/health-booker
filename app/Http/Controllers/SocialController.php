@@ -79,6 +79,7 @@ class SocialController extends Controller
 
         // Regenerate session AFTER setting data
         session()->regenerate();
+        session()->put('session_version', (int) ($user->session_version ?? 1));
 
         // Redirect based on role
         return $this->redirectByRole($user);

@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Chỉnh sửa Lịch hẹn - HealthBooker')
+@section('title', 'HealthBooker | Chỉnh sửa Lịch hẹn')
 @section('page-title', 'Chỉnh sửa Lịch hẹn')
 
 @push('styles')

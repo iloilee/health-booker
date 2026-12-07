@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101922"/>
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"/>
 <link rel="alternate icon" href="{{ asset('favicon.ico') }}"/>
-<title>Chỉnh sửa Hồ sơ Bác sĩ - HealthBooker</title>
+<title>HealthBooker | Chỉnh sửa Hồ sơ Bác sĩ</title>
 @include('partials.theme-init')
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/>
@@ -163,6 +163,7 @@
 
     <div class="hidden md:flex flex-1 justify-end items-center gap-3">
         @include('partials.theme-toggle')
+        @include('partials.lang-toggle')
         <button
             class="flex items-center justify-center size-10 rounded-full text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
             <span class="material-symbols-outlined">notifications</span>
@@ -202,8 +203,9 @@
         </div>
     </div>
 
-    <div class="flex items-center gap-1 md:hidden">
+    <div class="flex items-center gap-1.5 md:hidden">
         @include('partials.theme-toggle')
+        @include('partials.lang-toggle')
         <button
             type="button"
             id="doctorMobileMenuBtn"

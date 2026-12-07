@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
         <meta name="theme-color" content="#101922" />
-        <title>Trang Đặt Lại Mật Khẩu HealthBooker</title>
+        <title>HealthBooker | Đặt Lại Mật Khẩu</title>
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
         <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
         @include('partials.theme-init')
@@ -56,7 +56,10 @@
     <body
         class="bg-background-light dark:bg-background-dark font-display text-slate-800 dark:text-slate-200"
     >
-        @include('partials.theme-toggle', ['class' => 'fixed top-4 right-4 z-50 flex items-center justify-center min-h-[42px] min-w-[42px] rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+        <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+            @include('partials.lang-toggle', ['class' => 'flex items-center justify-center min-h-[42px] min-w-[46px] px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 text-xs font-bold tracking-wide shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+            @include('partials.theme-toggle', ['class' => 'flex items-center justify-center min-h-[42px] min-w-[42px] rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+        </div>
         <div
             class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden"
         >
@@ -162,7 +165,7 @@
                                             id="email-address"
                                             name="email"
                                             value="{{ old('email', request('email')) }}"
-                                            placeholder="email@example.com"
+                                            placeholder="you@example.com"
                                             required
                                             type="email"
                                         />
@@ -171,7 +174,7 @@
                                 <div>
                                     <label
                                         class="font-medium text-sm text-slate-700 dark:text-slate-300"
-                                        for="new-password"
+                                        for="password"
                                         >Mật khẩu mới</label
                                     >
                                     <div class="relative mt-1">
@@ -184,21 +187,31 @@
                                             >
                                         </span>
                                         <input
-                                            class="relative block w-full appearance-none rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 pl-10 text-slate-900 dark:text-slate-50 placeholder-slate-500 dark:placeholder-slate-400 focus:z-10 focus:border-primary focus:outline-none focus:ring-primary sm:text-sm"
-                                            placeholder="Nhập mật khẩu mới"
-                                            required=""
+                                            class="relative block w-full appearance-none rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 pl-10 pr-10 text-slate-900 dark:text-slate-50 placeholder-slate-500 dark:placeholder-slate-400 focus:z-10 focus:border-primary focus:outline-none focus:ring-primary sm:text-sm"
+                                            placeholder="••••••••"
                                             id="password"
                                             type="password"
                                             name="password"
                                             required
                                             minlength="6"
                                         />
+                                        <button
+                                            type="button"
+                                            data-password-toggle
+                                            data-target="password"
+                                            onclick="window.hbTogglePassword(this)"
+                                            aria-pressed="false"
+                                            aria-label="Hiện mật khẩu"
+                                            class="absolute inset-y-0 right-0 z-20 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                        >
+                                            <span data-eye-icon class="material-symbols-outlined text-[20px]">visibility_off</span>
+                                        </button>
                                     </div>
                                 </div>
                                 <div>
                                     <label
                                         class="font-medium text-sm text-slate-700 dark:text-slate-300"
-                                        for="confirm-password"
+                                        for="password_confirmation"
                                         >Xác nhận mật khẩu mới</label
                                     >
                                     <div class="relative mt-1">
@@ -211,14 +224,25 @@
                                             >
                                         </span>
                                         <input
-                                            class="relative block w-full appearance-none rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 pl-10 text-slate-900 dark:text-slate-50 placeholder-slate-500 dark:placeholder-slate-400 focus:z-10 focus:border-primary focus:outline-none focus:ring-primary sm:text-sm"
+                                            class="relative block w-full appearance-none rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 pl-10 pr-10 text-slate-900 dark:text-slate-50 placeholder-slate-500 dark:placeholder-slate-400 focus:z-10 focus:border-primary focus:outline-none focus:ring-primary sm:text-sm"
                                             id="password_confirmation"
-                                            placeholder="Nhập lại mật khẩu mới"
+                                            placeholder="••••••••"
                                             type="password"
                                             name="password_confirmation"
                                             required
                                             minlength="6"
                                         />
+                                        <button
+                                            type="button"
+                                            data-password-toggle
+                                            data-target="password_confirmation"
+                                            onclick="window.hbTogglePassword(this)"
+                                            aria-pressed="false"
+                                            aria-label="Hiện mật khẩu"
+                                            class="absolute inset-y-0 right-0 z-20 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                        >
+                                            <span data-eye-icon class="material-symbols-outlined text-[20px]">visibility_off</span>
+                                        </button>
                                     </div>
                                 </div>
                             </div>

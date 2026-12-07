@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
-    <title>Tin nhắn liên hệ mới - HealthBooker</title>
+    <title>HealthBooker | Tin nhắn liên hệ mới</title>
 </head>
 <body style="font-family: Arial, sans-serif; background-color: #f6f7f8; color: #0f172a; padding: 24px;">
     <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0;">

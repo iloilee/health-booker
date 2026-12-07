@@ -76,6 +76,7 @@
             </nav>
 
             @include('partials.theme-toggle')
+            @include('partials.lang-toggle')
 
             @auth
                 @php
@@ -122,8 +123,9 @@
             @endauth
         </div>
 
-        <div class="flex items-center gap-1 lg:hidden">
+        <div class="flex items-center gap-1.5 lg:hidden">
             @include('partials.theme-toggle')
+            @include('partials.lang-toggle')
             <button
                 type="button"
                 id="mobileMenuBtn"
@@ -166,7 +168,10 @@
         </a>
 
         <div class="pt-2 mt-2 border-t border-slate-200 dark:border-slate-700">
-            @include('partials.theme-toggle')
+            <div class="flex items-center gap-2 pb-2">
+                @include('partials.theme-toggle')
+                @include('partials.lang-toggle')
+            </div>
 
             @auth
                 @php

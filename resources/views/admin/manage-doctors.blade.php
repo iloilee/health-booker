@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Quản lý Bác sĩ - HealthBooker')
+@section('title', 'HealthBooker | Quản lý Bác sĩ')
 @section('page-title', 'Quản lý Bác sĩ')
 
 @section('content')

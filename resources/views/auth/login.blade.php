@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="theme-color" content="#101922" />
-    <title>Đăng nhập - HealthBooker</title>
+    <title>HealthBooker | Đăng nhập</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     @include('partials.theme-init')
@@ -43,7 +43,10 @@
     </style>
 </head>
 <body class="font-display">
-@include('partials.theme-toggle', ['class' => 'fixed top-4 right-4 z-50 flex items-center justify-center min-h-[42px] min-w-[42px] rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+<div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    @include('partials.lang-toggle', ['class' => 'flex items-center justify-center min-h-[42px] min-w-[46px] px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 text-xs font-bold tracking-wide shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+    @include('partials.theme-toggle', ['class' => 'flex items-center justify-center min-h-[42px] min-w-[42px] rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+</div>
 <div class="relative flex h-auto min-h-screen w-full flex-col bg-background-light dark:bg-background-dark group/design-root overflow-x-hidden">
     <div class="layout-container flex h-full grow flex-col">
         <div class="flex flex-1">
@@ -82,31 +85,47 @@
                                 </p>
                             </div>
 
+                            @if (session('success'))
+                                <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
+                                    {{ session('success') }}
+                                </div>
+                            @endif
+
+                            @if (session('error'))
+                                <div class="rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+                                    {{ session('error') }}
+                                </div>
+                            @endif
+
                             <label class="flex flex-col min-w-40 flex-1">
                                 <p class="text-[#0d141b] dark:text-gray-200 text-base font-medium leading-normal pb-2">
-                                    Email hoặc Tên người dùng
+                                    Email
                                 </p>
                                 <input
-                                    type="text"
+                                    type="email"
                                     name="email"
+                                    autocomplete="email"
+                                    required
                                     class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-0 border border-[#cfdbe7] dark:border-gray-600 bg-background-light dark:bg-gray-800 focus:border-primary h-14 placeholder:text-[#4c739a] dark:placeholder-gray-500 p-[15px] text-base font-normal leading-normal"
-                                    placeholder="Nhập email hoặc tên người dùng"
-                                    value=""
+                                    placeholder="you@example.com"
+                                    value="{{ old('email') }}"
                                 />
                             </label>
 
                             <label class="flex flex-col min-w-40 flex-1">
-                                <p class="text-[#0d141b] dark:text-gray-200 text-base font-medium leading-normal pb-2">Mật khẩu</p>
+                                <p class="text-[#0d141b] dark:text-gray-200 text-base font-medium leading-normal pb-2" data-i18n-vi="Mật khẩu" data-i18n-en="Password">Mật khẩu</p>
                                 <div class="flex w-full flex-1 items-stretch rounded-lg">
                                     <input
                                         type="password"
                                         name="password"
                                         id="password-input"
+                                        autocomplete="current-password"
+                                        required
                                         class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-0 border border-[#cfdbe7] dark:border-gray-600 bg-background-light dark:bg-gray-800 focus:border-primary h-14 placeholder:text-[#4c739a] dark:placeholder-gray-500 p-[15px] rounded-r-none border-r-0 pr-2 text-base font-normal leading-normal"
-                                        placeholder="Nhập mật khẩu của bạn"
+                                        placeholder="••••••••"
                                     />
-                                    <button type="button" id="toggle-password" aria-label="Toggle password visibility" class="text-[#4c739a] dark:text-gray-400 flex border border-[#cfdbe7] dark:border-gray-600 bg-background-light dark:bg-gray-800 items-center justify-center pr-[15px] rounded-r-lg border-l-0 hover:text-[#0d141b] dark:hover:text-white transition-colors">
-                                        <span class="material-symbols-outlined" id="toggle-icon">visibility_off</span>
+                                    <button type="button" data-password-toggle data-target="password-input" onclick="window.hbTogglePassword(this)" aria-pressed="false" aria-label="Hiện mật khẩu" class="text-[#4c739a] dark:text-gray-400 flex border border-[#cfdbe7] dark:border-gray-600 bg-background-light dark:bg-gray-800 items-center justify-center pr-[15px] rounded-r-lg border-l-0 hover:text-[#0d141b] dark:hover:text-white transition-colors cursor-pointer">
+                                        <span data-eye-icon class="material-symbols-outlined">visibility_off</span>
                                     </button>
                                 </div>
                             </label>
@@ -129,15 +148,15 @@
                             <hr class="flex-grow border-t border-[#cfdbe7] dark:border-gray-600" />
                         </div>
 
-                        <div class="grid grid-cols-2 gap-4">
-                            <a href="{{ route('google.login') }}" class="flex items-center justify-center w-full h-14 px-4 gap-2 rounded-lg border border-[#cfdbe7] dark:border-gray-600 text-[#0d141b] dark:text-white bg-background-light dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <div class="w-full">
+                            <a href="{{ route('google.login') }}" class="flex items-center justify-center w-full h-14 px-4 gap-3 rounded-lg border border-[#cfdbe7] dark:border-gray-600 text-[#0d141b] dark:text-white bg-background-light dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                     <path d="M22.578 12.245c0-.82-.072-1.616-.21-2.383h-9.804v4.505h5.62a4.803 4.803 0 0 1-2.084 3.15v2.923h3.758c2.199-2.025 3.465-5.044 3.465-8.195Z" fill="#4285F4"/>
                                     <path d="M12.564 23c3.245 0 5.952-1.078 7.936-2.915l-3.758-2.923c-1.08.72-2.457 1.15-4.178 1.15-3.208 0-5.915-2.17-6.885-5.065H1.87v3.018A11.498 11.498 0 0 0 12.564 23Z" fill="#34A853"/>
                                     <path d="M5.68 14.168a6.943 6.943 0 0 1 0-4.336V6.814H1.87a11.498 11.498 0 0 0 0 10.372l3.81-3.018Z" fill="#FBBC05"/>
                                     <path d="M12.564 5.582c1.75 0 3.355.603 4.607 1.796l3.336-3.336C18.513 2.18 15.806 1 12.564 1A11.498 11.498 0 0 0 1.87 6.814l3.81 3.018c.97-2.895 3.677-5.065 6.884-5.065Z" fill="#EA4335"/>
                                 </svg>
-                                <span class="text-base font-semibold">Google</span>
+                                <span class="text-base font-semibold" data-i18n-vi="Tiếp tục với Google" data-i18n-en="Continue with Google">Tiếp tục với Google</span>
                             </a>
                         </div>
 
@@ -151,20 +170,5 @@
         </div>
     </div>
 </div>
-<script>
-    document.getElementById('toggle-password').addEventListener('click', function(e) {
-        e.preventDefault();
-        const passwordInput = document.getElementById('password-input');
-        const toggleIcon = document.getElementById('toggle-icon');
-        
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            toggleIcon.textContent = 'visibility';
-        } else {
-            passwordInput.type = 'password';
-            toggleIcon.textContent = 'visibility_off';
-        }
-    });
-</script>
 </body>
 </html>

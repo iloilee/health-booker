@@ -5,7 +5,7 @@
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="theme-color" content="#101922" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Trang tổng quan - HealthBooker</title>
+    <title>HealthBooker | Trang tổng quan</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     @include('partials.theme-init')
@@ -139,6 +139,7 @@
 
               <div class="hidden lg:flex items-center gap-3 shrink-0">
                 @include('partials.theme-toggle')
+                @include('partials.lang-toggle')
                 <button
                   type="button"
                   aria-label="Thông báo"
@@ -201,8 +202,9 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-1 lg:hidden">
+              <div class="flex items-center gap-1.5 lg:hidden">
                 @include('partials.theme-toggle')
+                @include('partials.lang-toggle')
                 <button
                   type="button"
                   id="patientMobileMenuBtn"

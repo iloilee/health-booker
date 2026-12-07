@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Cài đặt Hệ thống - HealthBooker')
+@section('title', 'HealthBooker | Cài đặt Hệ thống')
 @section('page-title', 'Cài đặt Hệ thống')
 @section('content')
 <div class="mx-auto max-w-5xl space-y-8 pb-10">

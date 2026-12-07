@@ -1,6 +1,6 @@
 {{-- resources/views/admin/manage-reports.blade.php --}}
 @extends('layouts.admin')
-@section('title', 'Báo cáo & Thống kê - HealthBooker')
+@section('title', 'HealthBooker | Báo cáo & Thống kê')
 @section('page-title', 'Báo cáo & Thống kê')
 
 @section('content')

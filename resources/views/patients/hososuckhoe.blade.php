@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#101922" />
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
-    <title>Hồ Sơ Sức Khỏe - HealthBooker</title>
+    <title>HealthBooker | Hồ Sơ Sức Khỏe</title>
     @include('partials.theme-init')
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
@@ -114,6 +114,7 @@
 
             <div class="flex items-center gap-2 sm:gap-3">
                 @include('partials.theme-toggle')
+                @include('partials.lang-toggle')
                 <button
                     class="flex items-center justify-center size-10 rounded-full text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >

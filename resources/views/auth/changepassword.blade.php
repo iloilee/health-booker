@@ -3,7 +3,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta name="theme-color" content="#101922"/>
-<title>Trang Đổi Mật Khẩu HealthBooker</title>
+<title>HealthBooker | Đổi Mật Khẩu</title>
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
 <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
 @include('partials.theme-init')
@@ -46,7 +46,10 @@
     </script>
 </head>
 <body class="bg-background-light dark:bg-background-dark font-display text-slate-800 dark:text-slate-200">
-@include('partials.theme-toggle', ['class' => 'fixed top-4 right-4 z-50 flex items-center justify-center min-h-[42px] min-w-[42px] rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+<div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+@include('partials.lang-toggle', ['class' => 'flex items-center justify-center min-h-[42px] min-w-[46px] px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 text-xs font-bold tracking-wide shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+@include('partials.theme-toggle', ['class' => 'flex items-center justify-center min-h-[42px] min-w-[42px] rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer'])
+</div>
 <div class="flex min-h-screen w-full items-center justify-center bg-slate-50 p-4 dark:bg-slate-900">
 <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-lg dark:bg-slate-800 sm:p-8">
 <div class="mb-6 flex flex-col items-center text-center">
@@ -70,39 +73,49 @@
 <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-50">Đổi Mật Khẩu</h1>
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Cập nhật mật khẩu của bạn để bảo vệ tài khoản.</p>
 </div>
-<form class="space-y-6" action="{{ route('password.update.auth') }}" method="POST">
+<form id="changePasswordForm" class="space-y-6" action="{{ route('password.update.auth') }}" method="POST">
     @csrf
+    <div id="passwordMismatchError" class="hidden rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"></div>
 <div>
-<label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="current-password">
+<label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="current_password">
                         Mật khẩu hiện tại
                     </label>
 <div class="relative">
 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
 <span class="material-symbols-outlined text-slate-400">lock</span>
 </span>
-<input class="block w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 pl-10 text-slate-900 focus:border-primary focus:ring-primary dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400 dark:focus:border-primary dark:focus:ring-primary sm:text-sm" id="current_password" name="current_password" placeholder="••••••••" required="" type="password"/>
+<input class="block w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 pl-10 pr-10 text-slate-900 focus:border-primary focus:ring-primary dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400 dark:focus:border-primary dark:focus:ring-primary sm:text-sm" id="current_password" name="current_password" placeholder="••••••••" required autocomplete="current-password" type="password"/>
+<button type="button" data-password-toggle data-target="current_password" onclick="window.hbTogglePassword(this)" aria-pressed="false" aria-label="Hiện mật khẩu" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+<span data-eye-icon class="material-symbols-outlined text-[20px]">visibility_off</span>
+</button>
 </div>
 </div>
 <div>
-<label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="new-password">
+<label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="new_password">
                         Mật khẩu mới
                     </label>
 <div class="relative">
 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
 <span class="material-symbols-outlined text-slate-400">key</span>
 </span>
-<input class="block w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 pl-10 text-slate-900 focus:border-primary focus:ring-primary dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400 dark:focus:border-primary dark:focus:ring-primary sm:text-sm" id="new_password" name="new_password" placeholder="••••••••" required="" type="password"/>
+<input class="block w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 pl-10 pr-10 text-slate-900 focus:border-primary focus:ring-primary dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400 dark:focus:border-primary dark:focus:ring-primary sm:text-sm" id="new_password" name="new_password" placeholder="••••••••" required minlength="6" autocomplete="new-password" type="password"/>
+<button type="button" data-password-toggle data-target="new_password" onclick="window.hbTogglePassword(this)" aria-pressed="false" aria-label="Hiện mật khẩu" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+<span data-eye-icon class="material-symbols-outlined text-[20px]">visibility_off</span>
+</button>
 </div>
 </div>
 <div>
-<label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="confirm-password">
+<label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="new_password_confirmation">
                         Xác nhận mật khẩu mới
                     </label>
 <div class="relative">
 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
 <span class="material-symbols-outlined text-slate-400">key</span>
 </span>
-<input class="block w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 pl-10 text-slate-900 focus:border-primary focus:ring-primary dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400 dark:focus:border-primary dark:focus:ring-primary sm:text-sm" id="new_password_confirmation" name="new_password_confirmation" placeholder="••••••••" required="" type="password"/>
+<input class="block w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 pl-10 pr-10 text-slate-900 focus:border-primary focus:ring-primary dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400 dark:focus:border-primary dark:focus:ring-primary sm:text-sm" id="new_password_confirmation" name="new_password_confirmation" placeholder="••••••••" required minlength="6" autocomplete="new-password" type="password"/>
+<button type="button" data-password-toggle data-target="new_password_confirmation" onclick="window.hbTogglePassword(this)" aria-pressed="false" aria-label="Hiện mật khẩu" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+<span data-eye-icon class="material-symbols-outlined text-[20px]">visibility_off</span>
+</button>
 </div>
 </div>
 <div class="flex flex-col gap-4 pt-2">
@@ -127,4 +140,24 @@
     'redirect' => null 
 ])
 
+<script>
+document.getElementById('changePasswordForm')?.addEventListener('submit', function (e) {
+    var np = document.getElementById('new_password');
+    var cp = document.getElementById('new_password_confirmation');
+    var err = document.getElementById('passwordMismatchError');
+    if (np && cp && np.value !== cp.value) {
+        e.preventDefault();
+        if (err) {
+            var lang = typeof window.hbGetLang === 'function' ? window.hbGetLang() : 'vi';
+            err.textContent = lang === 'en'
+                ? 'Confirmation password does not match.'
+                : 'Mật khẩu xác nhận không khớp.';
+            err.classList.remove('hidden');
+        }
+        cp.focus();
+    } else if (err) {
+        err.classList.add('hidden');
+    }
+});
+</script>
 </body></html>

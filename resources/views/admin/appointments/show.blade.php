@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Chi tiết Lịch hẹn #' . $appointment->id . ' - HealthBooker')
+@section('title', 'HealthBooker | Chi tiết Lịch hẹn #' . $appointment->id)
 
 @section('page-title')
     <div class="flex items-center gap-3">

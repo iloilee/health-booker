@@ -5,7 +5,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="theme-color" content="#101922" />
-    <title>Bảng Điều Khiển Bác Sĩ - HealthBooker</title>
+    <title>HealthBooker | Bảng Điều Khiển Bác Sĩ</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     @include('partials.theme-init')
@@ -104,6 +104,7 @@
           </div>
           <div class="hidden md:flex flex-1 justify-end items-center gap-3">
             @include('partials.theme-toggle')
+            @include('partials.lang-toggle')
             <button
               type="button"
               aria-label="Thông báo"
@@ -152,8 +153,9 @@
               </div>
           </div>
           </div>
-          <div class="flex items-center gap-1 md:hidden">
+          <div class="flex items-center gap-1.5 md:hidden">
             @include('partials.theme-toggle')
+            @include('partials.lang-toggle')
             <button
               type="button"
               id="doctorMobileMenuBtn"
