@@ -8,6 +8,9 @@
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}" />
     <title>@yield('title', 'HealthBooker | Đặt Lịch Khám Bệnh Online')</title>
+    <meta name="description" content="@yield('meta_description', 'HealthBooker — Hệ thống đặt lịch khám bệnh trực tuyến nhanh chóng, tiện lợi với bác sĩ và phòng khám uy tín.')" />
+    <link rel="canonical" href="{{ url()->current() }}" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     @include('partials.theme-init')
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
