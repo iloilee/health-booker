@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="theme-color" content="#101922" />
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
-    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=3" />
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=3" />
     <title>@yield('title', 'HealthBooker | Đặt Lịch Khám Bệnh Online')</title>
     <meta name="description" content="@yield('meta_description', 'HealthBooker — Hệ thống đặt lịch khám bệnh trực tuyến nhanh chóng, tiện lợi với bác sĩ và phòng khám uy tín.')" />
     <link rel="canonical" href="{{ url()->current() }}" />

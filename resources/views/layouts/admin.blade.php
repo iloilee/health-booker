@@ -5,9 +5,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="theme-color" content="#101922" />
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
-    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=3" />
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=3" />
     <title>@yield('title', 'HealthBooker | Trang Quản Trị')</title>
     @include('partials.theme-init')
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -67,22 +67,8 @@
       >
         <div class="flex h-16 lg:h-20 border-b border-slate-200 dark:border-slate-800 px-5 items-center justify-between">
           <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-            <div class="size-7 text-primary shrink-0">
-              <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <g clip-path="url(#clip0_6_330_admin)">
-                  <path
-                    clip-rule="evenodd"
-                    d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z"
-                    fill="currentColor"
-                    fill-rule="evenodd"
-                  ></path>
-                </g>
-                <defs>
-                  <clipPath id="clip0_6_330_admin">
-                    <rect fill="white" height="48" width="48"></rect>
-                  </clipPath>
-                </defs>
-              </svg>
+            <div class="size-7 shrink-0">
+              @include('partials.brand-logo')
             </div>
             <h1 class="text-lg font-bold">HealthBooker</h1>
           </a>
