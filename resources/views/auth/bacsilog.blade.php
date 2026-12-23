@@ -6,8 +6,8 @@
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="theme-color" content="#101922" />
     <title>HealthBooker | Bảng Điều Khiển Bác Sĩ</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
-    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=3" />
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}?v=3" />
     @include('partials.theme-init')
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
@@ -62,26 +62,8 @@
             class="flex items-center gap-4 text-slate-900 dark:text-slate-50"
           >
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-              <div class="size-7 text-primary shrink-0">
-                <svg
-                  fill="none"
-                  viewBox="0 0 48 48"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <g clip-path="url(#clip0_6_330)">
-                    <path
-                      clip-rule="evenodd"
-                      d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z"
-                      fill="currentColor"
-                      fill-rule="evenodd"
-                    ></path>
-                  </g>
-                  <defs>
-                    <clipPath id="clip0_6_330">
-                      <rect fill="white" height="48" width="48"></rect>
-                    </clipPath>
-                  </defs>
-                </svg>
+              <div class="size-7 shrink-0">
+                @include('partials.brand-logo')
               </div>
               <h2 class="text-lg font-bold leading-tight tracking-[-0.015em]">
                 HealthBooker

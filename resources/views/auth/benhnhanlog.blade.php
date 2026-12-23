@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#101922" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>HealthBooker | Trang tổng quan</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
-    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=3" />
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}?v=3" />
     @include('partials.theme-init')
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
@@ -93,17 +93,8 @@
           <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex h-16 items-center justify-between gap-4">
               <a class="flex items-center gap-2.5 text-primary dark:text-white shrink-0" href="{{ route('home') }}">
-                <div class="size-6 text-primary shrink-0">
-                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                        <g clip-path="url(#clip0_6_330)">
-                            <path clip-rule="evenodd" d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z" fill="currentColor" fill-rule="evenodd"></path>
-                        </g>
-                        <defs>
-                            <clipPath id="clip0_6_330">
-                                <rect fill="white" height="48" width="48"></rect>
-                            </clipPath>
-                        </defs>
-                    </svg>
+                <div class="size-7 shrink-0">
+                    @include('partials.brand-logo')
                 </div>
                 <span class="text-xl sm:text-2xl font-bold text-[#0d141b] dark:text-gray-100">HealthBooker</span>
               </a>

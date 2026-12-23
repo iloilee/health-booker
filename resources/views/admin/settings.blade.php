@@ -56,21 +56,9 @@
                 >
                 <div class="flex items-center gap-4">
                     <div
-                        class="h-16 w-16 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-dashed border-slate-300 dark:border-slate-700 text-primary"
+                        class="h-16 w-16 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-dashed border-slate-300 dark:border-slate-700 p-2"
                     >
-                        <svg
-                            class="h-8 w-8"
-                            fill="none"
-                            viewBox="0 0 48 48"
-                            xmlns="http://www.w3.org/2000/svg"
-                        >
-                            <path
-                                clip-rule="evenodd"
-                                d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z"
-                                fill="currentColor"
-                                fill-rule="evenodd"
-                            ></path>
-                        </svg>
+                        @include('partials.brand-logo')
                     </div>
                     <div>
                         <button
